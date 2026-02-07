@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Supplement Command Center Ultimate</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --primary-hue: 142;
+      --glass-opacity: 0.5;
+      --glass-blur: 22;
+      --bg-gradient: radial-gradient(circle at top left, hsl(var(--primary-hue), 45%, 25%), hsl(220, 60%, 8%) 40%, #020617);
+      --accent: hsl(var(--primary-hue), 65%, 55%);
+      --accent-soft: hsla(var(--primary-hue), 65%, 55%, 0.25);
+      --danger: #fb7185;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --glass-bg: rgba(15, 23, 42, var(--glass-opacity));
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.85);
+      --radius-card: 20px;
+      --blur-strong: calc(var(--glass-blur) * 1px);
+      --orb1: hsl(var(--primary-hue), 70%, 60%);
+      --orb2: hsl(calc(var(--primary-hue) + 120), 60%, 55%);
+      --orb3: hsl(calc(var(--primary-hue) + 60), 65%, 58%);
+    }
+
+    [data-theme="dark"] {
+      --bg-gradient: radial-gradient(circle at top left, #0a0e27, #000000 40%, #000000);
+      --glass-bg: rgba(0, 0, 0, var(--glass-opacity));
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-gradient);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+        display: block;
+        overflow-y: auto;
+      }
+    }
+
+    .background-orbs {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes float-orb-1 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.6; }
+      50% { transform: translate3d(25px, -20px, 0) scale(1.12); opacity: 0.8; }
+    }
+
+    @keyframes float-orb-2 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+      50% { transform: translate3d(-30px, 30px, 0) scale(1.15); opacity: 0.85; }
+    }
+
+    .orb {
+      position: absolute;
+      filter: blur(95px);
+      border-radius: 999px;
+    }
+
+    .orb.orb-1 {
+      width: 520px;
+      height: 520px;
+      background: var(--orb1);
+      top: -160px;
+      left: -120px;
+      animation: float-orb-1 28s ease-in-out infinite;
+    }
+
+    .orb.orb-2 {
+      width: 480px;
+      height: 480px;
+      background: var(--orb2);
+      bottom: -180px;
+      right: -140px;
+      animation: float-orb-2 34s ease-in-out infinite;
+    }
+
+    .orb.orb-3 {
+      width: 440px;
+      height: 440px;
+      background: var(--orb3);
+      top: 30%;
+      left: 50%;
+      animation: float-orb-2 40s ease-in-out infinite reverse;
+    }
+
+    /* Selective animations - only on specific icons */
+    @keyframes icon-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes icon-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .icon-animated {
+      display: inline-block;
+      animation: icon-bounce 2.5s ease-in-out infinite;
+    }
+
+    .icon-pulse {
+      display: inline-block;
+      animation: icon-pulse 2.5s ease-in-out infinite;
+    }
+
+    /* NO animation on nav items by default */
+    .nav-item.active .icon {
+      animation: icon-bounce 2.5s ease-in-out infinite;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1680px;
+      min-height: 90vh;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(148, 163, 184, 0.16), var(--glass-bg));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(var(--blur-strong));
+      -webkit-backdrop-filter: blur(var(--blur-strong));
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      overflow: hidden;
+      position: relative;
+      animation: shell-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes shell-enter {
+      from { opacity: 0; transform: scale(0.96) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 1024px) {
+      .shell { grid-template-columns: 240px 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: 1fr; border-radius: 24px; min-height: auto; }
+    }
+
+    .sidebar {
+      padding: 20px 18px;
+      border-right: 1px solid rgba(148, 163, 184, 0.28);
+      background: radial-gradient(circle at top, rgba(148, 163, 184, 0.24), transparent 60%);
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { border-right: none; border-bottom: 1px solid rgba(148, 163, 184, 0.28); padding: 16px; max-height: none; }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 0%, var(--orb1), var(--orb3));
+      box-shadow: 0 16px 48px var(--accent-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-logo::after {
+      content: "💊";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-size: 15px;
+    }
+
+    .brand-subtitle {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .profile-section {
+      background: var(--glass-bg);
+      backdrop-filter: blur(calc(var(--glass-blur) * 0.8px));
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-pic-container {
+      position: relative;
+      width: 48px;
+      height: 48px;
+    }
+
+    .profile-pic {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      background: var(--glass-bg);
+      cursor: pointer;
+      transition: all 220ms ease;
+    }
+
+    .profile-pic:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px var(--accent-soft);
+    }
+
+    .profile-pic-default {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--orb1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 220ms ease;
+    }
+
+    .profile-pic-default:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 24px var(--accent-soft);
+    }
+
+    .profile-info {
+      flex: 1;
+    }
+
+    .profile-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-selector select {
+      flex: 1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 200ms ease;
+    }
+
+    .profile-selector select:hover {
+      border-color: var(--accent);
+    }
+
+    .sidebar-section-title {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin: 18px 0 10px;
+      font-weight: 700;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid transparent;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-item::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at left, var(--accent), transparent 70%);
+      opacity: 0;
+      transition: opacity 250ms ease;
+    }
+
+    .nav-item span.icon {
+      font-size: 18px;
+      width: 20px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-item span.label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-item.active {
+      background: radial-gradient(circle at top left, var(--accent-soft), rgba(15, 23, 42, 0.96));
+      color: var(--text-main);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px var(--accent-soft);
+      transform: translateX(4px);
+    }
+
+    .nav-item.active::before {
+      opacity: 0.3;
+    }
+
+    .nav-item:hover:not(.active) {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      transform: translateX(3px);
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .sidebar-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.45);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-footer strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .main-content {
+      padding: 22px;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    @media (max-width: 768px) {
+      .main-content { padding: 16px; max-height: none; }
+    }
+
+    .content-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 16px;
+      animation: slide-down 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slide-down {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .content-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--text-main), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @media (max-width: 768px) {
+      .content-title { font-size: 22px; }
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(calc(var(--glass-blur) * 0.7px));
+      transition: all 200ms ease;
+      font-weight: 600;
+    }
+
+    .chip:hover {
+      transform: scale(1.05);
+      border-color: var(--accent);
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      animation: pulse-dot 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
+      50% { box-shadow: 0 0 0 7px var(--accent-soft); }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.1), var(--glass-bg));
+      border-radius: var(--radius-card);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(var(--blur-strong));
+      -webkit-backdrop-filter: blur(var(--blur-strong));
+      padding: 20px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+      transform: translateY(0) scale(1);
+      transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 250ms ease;
+      animation: card-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    @keyframes card-enter {
+      from { opacity: 0; transform: translateY(30px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card:nth-child(2) { animation-delay: 0.1s; }
+    .card:nth-child(3) { animation-delay: 0.2s; }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: radial-gradient(circle at 0 0, var(--accent), transparent 65%);
+      opacity: 0;
+      transform: translate3d(-15px, -15px, 0);
+      transition: opacity 300ms ease-out, transform 300ms ease-out;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 30px 65px rgba(15, 23, 42, 0.9);
+      border-color: rgba(226, 232, 240, 0.7);
+    }
+
+    .card:hover::before {
+      opacity: 0.15;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      padding: 10px 20px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--orb1));
+      color: #022c22;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 14px 35px var(--accent-soft);
+      transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.6), transparent 65%);
+      opacity: 0;
+      transform: translateX(-50%);
+      transition: all 300ms ease-out;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 45px var(--accent);
+      filter: brightness(1.15);
+    }
+
+    .btn-primary:hover::before {
+      opacity: 1;
+      transform: translateX(15%);
+    }
+
+    .btn-secondary {
+      border-radius: 999px;
+      padding: 8px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(15, 23, 42, 1);
+      color: var(--text-main);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.9);
+      border-color: var(--accent);
+    }
+
+    .btn-icon {
+      border-radius: 999px;
+      padding: 6px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 180ms ease;
+      font-weight: 700;
+    }
+
+    .btn-icon:hover {
+      background: rgba(15, 23, 42, 1);
+      color: var(--text-main);
+      transform: scale(1.08);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.8);
+    }
+
+    .btn-icon.btn-taken {
+      background: rgba(34, 197, 94, 0.3);
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #bbf7d0;
+    }
+
+    .btn-icon.btn-missed {
+      background: rgba(251, 113, 133, 0.3);
+      border-color: rgba(251, 113, 133, 0.6);
+      color: #fecaca;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+      margin: 18px 0;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      .chart-container { height: 220px; }
+    }
+
+    .chart-container.compact {
+      height: 180px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 9998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: fade-in 250ms ease;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: linear-gradient(135deg, rgba(148, 163, 184, 0.2), rgba(15, 23, 42, 0.98));
+      backdrop-filter: blur(calc(var(--glass-blur) * 1.5px));
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.5px));
+      border: 2px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 28px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.95);
+      animation: modal-enter 400ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modal-enter {
+      from { opacity: 0; transform: scale(0.9) translateY(30px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 180ms ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(251, 113, 133, 0.3);
+      border-color: var(--danger);
+      color: #fecaca;
+      transform: rotate(90deg) scale(1.1);
+    }
+
+    .modal-body {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .modal-section {
+      margin-bottom: 18px;
+    }
+
+    .modal-section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      font-size: 12px;
+      transition: all 200ms ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .settings-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--blur-strong));
+      -webkit-backdrop-filter: blur(var(--blur-strong));
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+      padding: 18px;
+    }
+
+    .theme-color-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .theme-color {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .theme-color:hover {
+      transform: scale(1.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .theme-color.active {
+      border-color: white;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      transform: scale(1.08);
+    }
+
+    .theme-color.active::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 900;
+      font-size: 16px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .slider-container {
+      margin-top: 14px;
+    }
+
+    .slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 4px 12px var(--accent-soft);
+      transition: all 180ms ease;
+    }
+
+    .slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+
+    .timeline-view-toggle {
+      display: flex;
+      gap: 8px;
+      padding: 4px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .timeline-view-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .timeline-view-btn.active {
+      background: var(--accent);
+      color: #022c22;
+    }
+
+    .timeline-slot {
+      background: var(--glass-bg);
+      backdrop-filter: blur(calc(var(--glass-blur) * 0.8px));
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.8px));
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+      padding: 16px;
+      margin-bottom: 14px;
+      transition: all 200ms ease;
+    }
+
+    .timeline-slot:hover {
+      transform: translateX(4px);
+      border-color: var(--accent);
+    }
+
+    .supplement-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      transition: all 180ms ease;
+      cursor: pointer;
+      margin-bottom: 9px;
+    }
+
+    .supplement-item:hover {
+      background: rgba(15, 23, 42, 0.85);
+      transform: translateX(3px);
+      border-color: var(--accent);
+    }
+
+    .supplement-item.taken {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(15, 23, 42, 0.9));
+      border-color: rgba(34, 197, 94, 0.6);
+    }
+
+    .supplement-item.missed {
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.25), rgba(15, 23, 42, 0.9));
+      border-color: rgba(251, 113, 133, 0.6);
+    }
+
+    .supplement-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .supplement-icon {
+      font-size: 22px;
+    }
+
+    .supplement-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .supplement-category {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .supplement-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .frequency-badge {
+      font-size: 9px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      margin-left: 6px;
+    }
+
+    .category-filter {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .category-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .category-btn.active {
+      background: var(--accent);
+      color: #022c22;
+      border-color: var(--accent);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 200ms ease;
+      position: relative;
+    }
+
+    .calendar-day:hover {
+      transform: scale(1.08);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px var(--accent-soft);
+    }
+
+    .calendar-day.today {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+      font-weight: 800;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .mt-4 {
+      margin-top: 16px;
+    }
+
+    .small-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: block;
+      font-weight: 800;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="background-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="suppModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span id="modalIcon"></span>
+          <span id="modalTitle"></span>
+        </div>
+        <button class="modal-close" id="modalClose">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="addSuppModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>➕</span>
+          <span>Add Custom Supplement</span>
+        </div>
+        <button class="modal-close" onclick="closeModal('addSuppModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="addSuppForm">
+          <div class="form-group">
+            <label class="form-label">Supplement Name</label>
+            <input class="form-input" id="suppName" placeholder="e.g., Ashwagandha" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-input" id="suppCategory">
+              <option value="Vitamin">Vitamin</option>
+              <option value="Mineral">Mineral</option>
+              <option value="Performance">Performance</option>
+              <option value="Nootropic">Nootropic</option>
+              <option value="Adaptogen">Adaptogen</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Frequency</label>
+            <select class="form-input" id="suppFrequency">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Icon (Emoji)</label>
+            <input class="form-input" id="suppIcon" placeholder="🌿" maxlength="2" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-input" id="suppDesc" placeholder="What does this supplement do?"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Recommended Dose</label>
+            <input class="form-input" id="suppDose" placeholder="e.g., 300mg daily" />
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+            <span>✓</span> Add Supplement
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="calendarModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>📅</span>
+          <span id="calModalDate"></span>
+        </div>
+        <button class="modal-close" onclick="closeModal('calendarModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">📋 Supplements for this day</div>
+          <div id="calModalSupps"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <div class="brand-text">
+          <div class="brand-title">Supplement Pro</div>
+          <div class="brand-subtitle">Ultimate · Offline</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <div class="profile-header">
+          <div class="profile-pic-container">
+            <input type="file" id="profilePicInput" accept="image/*" />
+            <div id="profilePicDisplay" class="profile-pic-default" onclick="document.getElementById('profilePicInput').click()">
+              👤
+            </div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-selector">
+              <select id="profileSelect">
+                <option value="default">Default</option>
+              </select>
+              <button class="btn-icon" onclick="addProfile()">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-title">Navigation</div>
+      <ul class="nav-list">
+        <li class="nav-item active" data-view="today" id="navToday">
+          <span class="icon">📅</span>
+          <span class="label">Today's Log</span>
+        </li>
+        <li class="nav-item" data-view="goals" id="navGoals">
+          <span class="icon">🎯</span>
+          <span class="label">Goal Stacks</span>
+        </li>
+        <li class="nav-item" data-view="supplements" id="navSupplements">
+          <span class="icon">💊</span>
+          <span class="label">Library</span>
+        </li>
+        <li class="nav-item" data-view="dashboard" id="navDashboard">
+          <span class="icon">📊</span>
+          <span class="label">Dashboard</span>
+        </li>
+        <li class="nav-item" data-view="calendar" id="navCalendar">
+          <span class="icon">📆</span>
+          <span class="label">Calendar</span>
+        </li>
+        <li class="nav-item" data-view="settings" id="navSettings">
+          <span class="icon">⚙️</span>
+          <span class="label">Settings</span>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div>Streak: <strong id="streakCount">0 days</strong></div>
+        <div>Today: <strong id="todayAdherence">0%</strong></div>
+        
+        <button class="btn-secondary" id="exportPDF" style="width: 100%; justify-content: center;">
+          <span>📄</span> <span>Export PDF</span>
+        </button>
+
+        <button class="btn-secondary" id="emailPDF" style="width: 100%; justify-content: center;">
+          <span>📧</span> <span>Email Report</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Today View -->
+      <div class="view-container" id="todayView">
+        <div class="content-header">
+          <div>
+            <div class="content-title">Today's Log</div>
+            <div class="card-subtitle">Track your supplement routine</div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="btn-secondary" onclick="checkAllToday()">
+              <span>✓</span> Check All
+            </button>
+            <div class="chip">
+              <span class="chip-dot"></span>
+              <span id="todayDate"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span class="icon-animated">📋</span>
+                <span>Daily Routine</span>
+              </div>
+              <div class="card-subtitle">Click supplements to mark taken/missed</div>
+            </div>
+            <button class="btn-secondary" onclick="resetToday()">
+              <span>🔄</span> Reset
+            </button>
+          </div>
+
+          <div id="timelineContainer">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Goals View -->
+      <div class="view-container hidden" id="goalsView">
+        <div class="content-header">
+          <div>
+            <div class="content-title">Goal Stacks</div>
+            <div class="card-subtitle">Pre-built combinations</div>
+          </div>
+          <button class="btn-secondary" onclick="clearAllStacks()">
+            <span>🗑️</span> Clear
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span class="icon-pulse">🎯</span>
+                <span>Select Goal</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="goalGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span class="icon-animated">📦</span>
+                <span>Active Stacks</span>
+                <span style="font-size: 15px; font-weight: 400; color: var(--text-muted);" id="stackCount">(0)</span>
+              </div>
+              <div class="card-subtitle">Drag to reorder, click to customize</div>
+            </div>
+          </div>
+          <div id="activeStacks"></div>
+        </div>
+      </div>
+
+      <!-- Supplements View -->
+      <div class="view-container hidden" id="supplementsView">
+        <div class="content-header">
+          <div>
+            <div class="content-title">Library</div>
+            <div class="card-subtitle">Browse supplements by category</div>
+          </div>
+          <button class="btn-primary" onclick="openModal('addSuppModal')">
+            <span>➕</span> Add
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span>🔍</span>
+                <span>Filter by Category</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="category-filter">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="Vitamin">Vitamins</button>
+            <button class="category-btn" data-category="Mineral">Minerals</button>
+            <button class="category-btn" data-category="Performance">Performance</button>
+            <button class="category-btn" data-category="Nootropic">Nootropics</button>
+            <button class="category-btn" data-category="Adaptogen">Adaptogens</button>
+          </div>
+
+          <div id="supplementsList">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard View -->
+      <div class="view-container hidden" id="dashboardView">
+        <div class="content-header">
+          <div>
+            <div class="content-title">Dashboard</div>
+            <div class="card-subtitle">Per-supplement tracking</div>
+          </div>
+          <button class="btn-secondary" onclick="exportCSV()">
+            <span>📊</span> CSV
+          </button>
+        </div>
+
+        <div id="dashboardCharts">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+
+      <!-- Calendar View -->
+      <div class="view-container hidden" id="calendarView">
+        <div class="content-header">
+          <div>
+            <div class="content-title">Calendar</div>
+            <div class="card-subtitle" id="calendarMonth"></div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn-secondary" onclick="changeMonth(-1)">◀</button>
+            <button class="btn-secondary" onclick="goToToday()">Today</button>
+            <button class="btn-secondary" onclick="changeMonth(1)">▶</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="calendar-grid" id="calendarGrid">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings View -->
+      <div class="view-container hidden" id="settingsView">
+        <div class="content-header">
+          <div>
+            <div class="content-title">Settings</div>
+            <div class="card-subtitle">Customize your experience</div>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-title">
+              <span class="icon-pulse">🎨</span>
+              <span>Theme Colors</span>
+            </div>
+            <div class="card-subtitle">Choose your accent color</div>
+            
+            <div class="theme-color-grid">
+              <div class="theme-color active" data-hue="142" style="background: hsl(142, 65%, 55%);"></div>
+              <div class="theme-color" data-hue="210" style="background: hsl(210, 70%, 55%);"></div>
+              <div class="theme-color" data-hue="280" style="background: hsl(280, 65%, 60%);"></div>
+              <div class="theme-color" data-hue="20" style="background: hsl(20, 75%, 58%);"></div>
+              <div class="theme-color" data-hue="340" style="background: hsl(340, 70%, 60%);"></div>
+              <div class="theme-color" data-hue="50" style="background: hsl(50, 80%, 55%);"></div>
+              <div class="theme-color" data-hue="180" style="background: hsl(180, 70%, 50%);"></div>
+              <div class="theme-color" data-hue="300" style="background: hsl(300, 65%, 58%);"></div>
+            </div>
+
+            <div class="mt-4">
+              <button class="btn-secondary" id="toggleDarkMode" style="width: 100%; justify-content: center;">
+                <span id="darkModeIcon">🌙</span>
+                <span id="darkModeLabel">Dark Mode</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>✨</span>
+              <span>Glass Effect</span>
+            </div>
+            <div class="card-subtitle">Customize transparency and blur</div>
+            
+            <div class="slider-container">
+              <label class="form-label">Transparency: <span id="opacityValue">50</span>%</label>
+              <input type="range" class="slider" id="opacitySlider" min="0" max="100" value="50" />
+            </div>
+
+            <div class="slider-container">
+              <label class="form-label">Blur Strength: <span id="blurValue">22</span>px</label>
+              <input type="range" class="slider" id="blurSlider" min="5" max="40" value="22" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>👤</span>
+              <span>Profile</span>
+            </div>
+            <div class="card-subtitle">Manage your profile</div>
+            
+            <div class="form-group">
+              <label class="form-label">Profile Name</label>
+              <input class="form-input" id="profileNameInput" placeholder="Enter name" />
+            </div>
+
+            <button class="btn-primary" onclick="saveProfileName()" style="width: 100%; justify-content: center;">
+              <span>💾</span> Save Profile Name
+            </button>
+
+            <div class="mt-4">
+              <button class="btn-secondary" onclick="deleteProfile()" style="width: 100%; justify-content: center; background: rgba(251, 113, 133, 0.2); border-color: var(--danger); color: #fecaca;">
+                <span>🗑️</span> Delete Profile
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>📤</span>
+              <span>Export & Import</span>
+            </div>
+            <div class="card-subtitle">Backup your data</div>
+            
+            <button class="btn-secondary" onclick="exportAllData()" style="width: 100%; justify-content: center; margin-bottom: 10px;">
+              <span>💾</span> Export All Data (JSON)
+            </button>
+
+            <button class="btn-secondary" onclick="document.getElementById('importFile').click()" style="width: 100%; justify-content: center;">
+              <span>📥</span> Import Data
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)" />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ==================== COMPREHENSIVE SUPPLEMENT DATABASE ====================
+    
+    const SUPPLEMENTS = [
+      { id: "d3", name: "Vitamin D3", category: "Vitamin", icon: "☀️", frequency: "daily", description: "Bone health & testosterone", benefits: ["Boosts testosterone 20%", "Enhances calcium absorption"], timing: "Morning with food", dose: "2000-5000 IU", synergy: ["K2"], warnings: ["Take with fat"] },
+      { id: "k2", name: "Vitamin K2", category: "Vitamin", icon: "🦴", frequency: "daily", description: "Directs calcium to bones", benefits: ["Prevents arterial calcification"], timing: "Morning with D3", dose: "100-200 mcg", synergy: ["D3"], warnings: ["MK-7 form preferred"] },
+      { id: "omega3", name: "Omega-3", category: "Performance", icon: "🐟", frequency: "daily", description: "Brain & inflammation", benefits: ["Reduces inflammation", "Improves cognition"], timing: "With meals", dose: "1-3g EPA+DHA", synergy: ["Vitamin E"], warnings: ["Can thin blood"] },
+      { id: "creatine", name: "Creatine", category: "Performance", icon: "🏋️", frequency: "daily", description: "Strength & power", benefits: ["Increases ATP", "5-15% strength gain"], timing: "Anytime", dose: "5g daily", synergy: ["Carbs"], warnings: ["Water retention"] },
+      { id: "magnesium", name: "Magnesium", category: "Mineral", icon: "🌙", frequency: "daily", description: "Sleep & relaxation", benefits: ["Improves sleep quality", "Reduces cramps"], timing: "Evening", dose: "200-400mg", synergy: ["Zinc", "D3"], warnings: ["Glycinate best for sleep"] },
+      { id: "zinc", name: "Zinc", category: "Mineral", icon: "⚙️", frequency: "daily", description: "Testosterone & immunity", benefits: ["Supports testosterone", "Boosts immune function"], timing: "Evening with food", dose: "15-30mg", synergy: ["Magnesium"], warnings: ["Can cause nausea on empty stomach"] },
+      { id: "vitc", name: "Vitamin C", category: "Vitamin", icon: "🍊", frequency: "daily", description: "Immune support & antioxidant", benefits: ["Boosts immunity", "Collagen synthesis"], timing: "Morning & evening", dose: "500-1000mg", synergy: ["Bioflavonoids"], warnings: ["Excess causes digestive upset"] },
+      { id: "vitb12", name: "Vitamin B12", category: "Vitamin", icon: "⚡", frequency: "daily", description: "Energy & nerve function", benefits: ["Supports energy production", "Red blood cell formation"], timing: "Morning", dose: "1000-2500 mcg", synergy: ["B-Complex"], warnings: ["Deficiency common in vegans"] },
+      { id: "calcium", name: "Calcium", category: "Mineral", icon: "🦷", frequency: "daily", description: "Bone & teeth health", benefits: ["Builds strong bones", "Muscle contraction"], timing: "With meals", dose: "1000-1200mg", synergy: ["D3", "K2", "Magnesium"], warnings: ["Don't exceed 2500mg daily"] },
+      { id: "iron", name: "Iron", category: "Mineral", icon: "🩸", frequency: "daily", description: "Oxygen transport & energy", benefits: ["Prevents anemia", "Supports oxygen delivery"], timing: "Morning on empty stomach", dose: "8-18mg", synergy: ["Vitamin C"], warnings: ["Can cause constipation"] },
+      { id: "ashwagandha", name: "Ashwagandha", category: "Adaptogen", icon: "🌿", frequency: "daily", description: "Stress reduction & hormones", benefits: ["Lowers cortisol 30%", "Improves sleep"], timing: "Evening", dose: "300-600mg", synergy: ["Magnesium"], warnings: ["May interact with thyroid meds"] },
+      { id: "rhodiola", name: "Rhodiola Rosea", category: "Adaptogen", icon: "🌸", frequency: "daily", description: "Energy & endurance", benefits: ["Reduces fatigue", "Enhances mental performance"], timing: "Morning", dose: "200-600mg", synergy: ["B-vitamins"], warnings: ["May cause jitteriness in sensitive individuals"] },
+      { id: "coq10", name: "CoQ10", category: "Performance", icon: "❤️", frequency: "daily", description: "Heart health & energy", benefits: ["Supports mitochondrial function", "Cardiovascular health"], timing: "With fatty meal", dose: "100-200mg", synergy: ["Omega-3"], warnings: ["May interact with blood thinners"] },
+      { id: "curcumin", name: "Curcumin", category: "Nootropic", icon: "🟡", frequency: "daily", description: "Anti-inflammatory powerhouse", benefits: ["Reduces inflammation", "Joint pain relief"], timing: "With meals", dose: "500-1000mg", synergy: ["Black pepper extract"], warnings: ["May thin blood at high doses"] },
+      { id: "probiotics", name: "Probiotics", category: "Performance", icon: "🦠", frequency: "daily", description: "Gut health & immunity", benefits: ["Improves digestion", "Boosts immune system"], timing: "Morning on empty stomach", dose: "10-50 billion CFU", synergy: ["Prebiotics"], warnings: ["Keep refrigerated"] }
+    ];
+
+    const TIME_SLOTS = [
+      { id: "morning", label: "Morning", time: "6:00-9:00 AM", emoji: "🌅" },
+      { id: "lunch", label: "Afternoon", time: "12:00-3:00 PM", emoji: "☀️" },
+      { id: "evening", label: "Evening", time: "6:00-9:00 PM", emoji: "🌆" },
+      { id: "bed", label: "Before Bed", time: "9:00-11:00 PM", emoji: "🌙" }
+    ];
+
+    const GOAL_STACKS = {
+      muscle: { name: "Muscle Gain", description: "Testosterone & strength", stacks: [{ id: "m1", name: "T-Boost", slot: "morning", items: ["d3", "k2", "zinc"], notes: "D3+K2 boost testosterone" }] },
+      sleep: { name: "Sleep Recovery", description: "Deep sleep", stacks: [{ id: "s1", name: "Deep Sleep", slot: "bed", items: ["magnesium", "zinc", "ashwagandha"], notes: "ZMA + adaptogen for quality sleep" }] },
+      focus: { name: "Cognitive", description: "Memory & clarity", stacks: [{ id: "f1", name: "Brain Fuel", slot: "morning", items: ["omega3", "vitb12", "curcumin"], notes: "DHA + B12 for mental performance" }] },
+      health: { name: "General Health", description: "Daily foundation", stacks: [{ id: "h1", name: "Essentials", slot: "morning", items: ["d3", "k2", "omega3", "vitc"], notes: "Core vitamins for wellness" }] }
+    };
+
+    // ==================== STATE ====================
+    
+    const STORAGE_KEY = "supplement_ultimate_v3";
+    
+    let state = {
+      theme: "dark",
+      primaryHue: 142,
+      glassOpacity: 0.5,
+      glassBlur: 22,
+      categoryFilter: "all",
+      profiles: { default: { name: "Default", pic: null, stacks: [], logs: {}, userSupplements: [] } },
+      activeProfile: "default",
+      customSupplements: [],
+      calendarMonth: new Date().getMonth(),
+      calendarYear: new Date().getFullYear()
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {
+        console.error("Load failed:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error("Save failed:", e);
+      }
+    }
+
+    function getProfile() {
+      return state.profiles[state.activeProfile] || state.profiles.default;
+    }
+
+    function updateProfile(updates) {
+      state.profiles[state.activeProfile] = { ...getProfile(), ...updates };
+      saveState();
+    }
+
+    // ==================== UTILITIES ====================
+    
+    function getToday() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function getAllSupplements() {
+      return [...SUPPLEMENTS, ...state.customSupplements];
+    }
+
+    function getUserSupplements() {
+      const profile = getProfile();
+      return profile.userSupplements || [];
+    }
+
+    function addUserSupplement(suppId) {
+      const profile = getProfile();
+      if (!profile.userSupplements) profile.userSupplements = [];
+      if (!profile.userSupplements.includes(suppId)) {
+        profile.userSupplements.push(suppId);
+        updateProfile({ userSupplements: profile.userSupplements });
+      }
+    }
+
+    function shouldShowSupplement(suppId, date) {
+      const supp = getAllSupplements().find(s => s.id === suppId);
+      if (!supp || supp.frequency === "daily") return true;
+
+      const d = new Date(date);
+      const dayOfMonth = d.getDate();
+      const dayOfWeek = d.getDay();
+
+      if (supp.frequency === "weekly" && dayOfWeek === 1) return true; // Monday
+      if (supp.frequency === "monthly" && dayOfMonth === 1) return true; // 1st of month
+
+      return false;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("active");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function showToast(title, message) {
+      const toast = document.createElement("div");
+      toast.style.cssText = `position: fixed; top: 24px; right: 24px; z-index: 9999; background: linear-gradient(135deg, var(--accent-soft), rgba(15,23,42,0.98)); backdrop-filter: blur(26px); border: 2px solid var(--accent); border-radius: 20px; padding: 18px 22px; color: white; box-shadow: 0 24px 70px rgba(0,0,0,0.96); transform: translateX(450px); opacity: 0; transition: all 350ms cubic-bezier(0.16,1,0.3,1); max-width: 380px;`;
+      toast.innerHTML = `<div style="font-weight: 800; margin-bottom: 5px; font-size: 16px;">${title}</div><div style="opacity: 0.93; font-size: 13px; line-height: 1.5;">${message}</div>`;
+      document.body.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.style.transform = "translateX(0)";
+        toast.style.opacity = "1";
+      });
+      setTimeout(() => {
+        toast.style.transform = "translateX(450px)";
+        toast.style.opacity = "0";
+        setTimeout(() => document.body.removeChild(toast), 350);
+      }, 5000);
+    }
+
+    // ==================== THEME ====================
+    
+    function initTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.documentElement.style.setProperty("--primary-hue", state.primaryHue);
+      document.documentElement.style.setProperty("--glass-opacity", state.glassOpacity);
+      document.documentElement.style.setProperty("--glass-blur", state.glassBlur);
+      updateThemeUI();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      updateThemeUI();
+      saveState();
+    }
+
+    function updateThemeUI() {
+      const icon = document.getElementById("darkModeIcon");
+      const label = document.getElementById("darkModeLabel");
+      if (icon && label) {
+        if (state.theme === "dark") {
+          icon.textContent = "🌙";
+          label.textContent = "Dark Mode";
+        } else {
+          icon.textContent = "☀️";
+          label.textContent = "Light Mode";
+        }
+      }
+    }
+
+    function changeThemeColor(hue) {
+      state.primaryHue = hue;
+      document.documentElement.style.setProperty("--primary-hue", hue);
+      document.querySelectorAll(".theme-color").forEach(c => {
+        c.classList.toggle("active", parseInt(c.dataset.hue) === hue);
+      });
+      saveState();
+    }
+
+    function changeGlassOpacity(value) {
+      state.glassOpacity = value / 100;
+      document.documentElement.style.setProperty("--glass-opacity", state.glassOpacity);
+      document.getElementById("opacityValue").textContent = value;
+      saveState();
+    }
+
+    function changeGlassBlur(value) {
+      state.glassBlur = value;
+      document.documentElement.style.setProperty("--glass-blur", value);
+      document.getElementById("blurValue").textContent = value;
+      saveState();
+    }
+
+    // ==================== PROFILE ====================
+    
+    function addProfile() {
+      const name = prompt("Enter profile name:");
+      if (!name) return;
+      const id = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+      state.profiles[id] = { name, pic: null, stacks: [], logs: {}, userSupplements: [] };
+      state.activeProfile = id;
+      saveState();
+      renderProfileSelector();
+      renderProfilePic();
+      renderAll();
+    }
+
+    function changeProfile(id) {
+      state.activeProfile = id;
+      saveState();
+      renderProfilePic();
+      renderAll();
+    }
+
+    function renderProfileSelector() {
+      const select = document.getElementById("profileSelect");
+      select.innerHTML = "";
+      Object.entries(state.profiles).forEach(([id, prof]) => {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = prof.name;
+        option.selected = id === state.activeProfile;
+        select.appendChild(option);
+      });
+    }
+
+    function renderProfilePic() {
+      const profile = getProfile();
+      const container = document.getElementById("profilePicDisplay");
+      container.className = "";
+      
+      if (profile.pic) {
+        container.innerHTML = `<img src="${profile.pic}" class="profile-pic" />`;
+      } else {
+        container.className = "profile-pic-default";
+        container.textContent = "👤";
+      }
+    }
+
+    function saveProfileName() {
+      const name = document.getElementById("profileNameInput").value.trim();
+      if (!name) return;
+      const profile = getProfile();
+      profile.name = name;
+      updateProfile(profile);
+      renderProfileSelector();
+      showToast("✅ Profile Updated", `Name changed to "${name}"`);
+    }
+
+    function deleteProfile() {
+      if (state.activeProfile === "default") {
+        showToast("⚠️ Cannot Delete", "Default profile cannot be deleted");
+        return;
+      }
+      if (confirm("Delete this profile and all data?")) {
+        delete state.profiles[state.activeProfile];
+        state.activeProfile = "default";
+        saveState();
+        renderProfileSelector();
+        renderProfilePic();
+        renderAll();
+        showToast("🗑️ Profile Deleted", "Profile removed successfully");
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    
+    function switchView(viewId) {
+      document.querySelectorAll(".view-container").forEach(v => v.classList.add("hidden"));
+      document.getElementById(viewId + "View").classList.remove("hidden");
+      
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.toggle("active", item.dataset.view === viewId);
+      });
+
+      if (viewId === "today") renderToday();
+      else if (viewId === "goals") renderGoals();
+      else if (viewId === "supplements") renderSupplementsList();
+      else if (viewId === "dashboard") renderDashboard();
+      else if (viewId === "calendar") renderCalendar();
+      else if (viewId === "settings") renderSettings();
+    }
+
+    // ==================== TODAY VIEW ====================
+    
+    function renderToday() {
+      const container = document.getElementById("timelineContainer");
+      const profile = getProfile();
+      const today = getToday();
+      const todayLog = profile.logs[today] || {};
+      
+      document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+      container.innerHTML = "";
+
+      const userSupps = getUserSupplements();
+      if (userSupps.length === 0) {
+        container.innerHTML = `<div class="text-center" style="padding: 50px; color: var(--text-muted);"><div style="font-size: 64px; margin-bottom: 16px;" class="icon-pulse">🎯</div><div style="font-size: 16px;">No supplements added</div><div style="font-size: 13px; margin-top: 6px;">Go to Library to add supplements</div></div>`;
+        return;
+      }
+
+      const slotMap = {};
+      TIME_SLOTS.forEach(slot => { slotMap[slot.id] = []; });
+
+      userSupps.forEach(suppId => {
+        const supp = getAllSupplements().find(s => s.id === suppId);
+        if (supp && shouldShowSupplement(suppId, today)) {
+          const slot = supp.timing?.includes("Morning") || supp.timing?.includes("morning") ? "morning" :
+                       supp.timing?.includes("Evening") || supp.timing?.includes("evening") ? "evening" :
+                       supp.timing?.includes("Bed") || supp.timing?.includes("bed") ? "bed" : "lunch";
+          slotMap[slot].push(supp);
+        }
+      });
+
+      TIME_SLOTS.forEach(slot => {
+        const supps = slotMap[slot.id];
+        if (supps.length === 0) return;
+
+        const taken = supps.filter(s => todayLog[s.id] === true).length;
+        const slotDiv = document.createElement("div");
+        slotDiv.className = "timeline-slot";
+        slotDiv.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 24px;">${slot.emoji}</span>
+              <div>
+                <div style="font-size: 15px; font-weight: 800;">${slot.label}</div>
+                <div style="font-size: 10px; color: var(--text-muted);">${slot.time}</div>
+              </div>
+            </div>
+            <div style="font-size: 10px; padding: 4px 11px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: #bbf7d0; font-weight: 700;">
+              ${taken}/${supps.length}
+            </div>
+          </div>
+          <div id="slot_${slot.id}"></div>
+        `;
+
+        const suppsList = slotDiv.querySelector(`#slot_${slot.id}`);
+        supps.forEach(supp => {
+          const status = todayLog[supp.id];
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "supplement-item" + (status === true ? " taken" : status === false ? " missed" : "");
+          itemDiv.innerHTML = `
+            <div class="supplement-info">
+              <div class="supplement-icon">${supp.icon}</div>
+              <div>
+                <div class="supplement-name">
+                  ${supp.name}
+                  ${supp.frequency !== "daily" ? `<span class="frequency-badge">${supp.frequency}</span>` : ''}
+                </div>
+                <div class="supplement-category">${supp.category} · ${supp.dose}</div>
+              </div>
+            </div>
+            <div class="supplement-actions">
+              <button class="btn-icon ${status === true ? 'btn-taken' : ''}" onclick="logSupplement('${supp.id}', true, event)">✓</button>
+              <button class="btn-icon ${status === false ? 'btn-missed' : ''}" onclick="logSupplement('${supp.id}', false, event)">✗</button>
+            </div>
+          `;
+          itemDiv.querySelector(".supplement-info").onclick = () => showSupplementModal(supp.id);
+          suppsList.appendChild(itemDiv);
+        });
+
+        container.appendChild(slotDiv);
+      });
+
+      updateSidebarStats();
+    }
+
+    function logSupplement(suppId, taken, event) {
+      event.stopPropagation();
+      
+      const supp = getAllSupplements().find(s => s.id === suppId);
+      const profile = getProfile();
+      const today = getToday();
+      
+      // Security check for frequency
+      if (supp && supp.frequency !== "daily" && !shouldShowSupplement(suppId, today)) {
+        showToast("⚠️ Not Scheduled", `${supp.name} is scheduled ${supp.frequency}, not today`);
+        return;
+      }
+
+      if (!profile.logs[today]) profile.logs[today] = {};
+      profile.logs[today][suppId] = taken;
+      updateProfile({ logs: profile.logs });
+      renderToday();
+    }
+
+    function checkAllToday() {
+      const profile = getProfile();
+      const today = getToday();
+      const userSupps = getUserSupplements();
+      
+      if (!profile.logs[today]) profile.logs[today] = {};
+      
+      userSupps.forEach(suppId => {
+        if (shouldShowSupplement(suppId, today)) {
+          profile.logs[today][suppId] = true;
+        }
+      });
+      
+      updateProfile({ logs: profile.logs });
+      renderToday();
+      showToast("✅ All Checked", "All supplements marked as taken");
+    }
+
+    function resetToday() {
+      if (confirm("Reset today's logs?")) {
+        const profile = getProfile();
+        profile.logs[getToday()] = {};
+        updateProfile({ logs: profile.logs });
+        renderToday();
+      }
+    }
+
+    // ==================== GOALS ====================
+    
+    function renderGoals() {
+      const goalGrid = document.getElementById("goalGrid");
+      goalGrid.innerHTML = "";
+
+      Object.entries(GOAL_STACKS).forEach(([key, goal]) => {
+        const card = document.createElement("div");
+        card.style.cssText = `padding: 20px 16px; border-radius: 20px; background: var(--glass-bg); backdrop-filter: blur(var(--blur-strong)); -webkit-backdrop-filter: blur(var(--blur-strong)); border: 2px solid var(--glass-border); cursor: pointer; transition: all 240ms cubic-bezier(0.16,1,0.3,1); text-align: center;`;
+        card.innerHTML = `<div style="font-size: 40px; margin-bottom: 10px;" class="icon-pulse">${goal.stacks[0].items.map(id => getAllSupplements().find(s=>s.id===id)?.icon || "💊")[0]}</div><div style="font-size: 15px; font-weight: 800; margin-bottom: 5px;">${goal.name}</div><div style="font-size: 11px; color: var(--text-muted);">${goal.description}</div>`;
+        card.onmouseenter = () => { card.style.transform = "translateY(-6px) scale(1.03)"; card.style.borderColor = "var(--accent)"; };
+        card.onmouseleave = () => { card.style.transform = "translateY(0) scale(1)"; card.style.borderColor = "var(--glass-border)"; };
+        card.onclick = () => loadGoalStacks(key);
+        goalGrid.appendChild(card);
+      });
+
+      renderActiveStacks();
+    }
+
+    function loadGoalStacks(goalKey) {
+      const goalData = GOAL_STACKS[goalKey];
+      if (!goalData) return;
+
+      const profile = getProfile();
+      
+      // Add supplements from stack to user's supplements (not affecting existing ones)
+      goalData.stacks.forEach(stack => {
+        stack.items.forEach(suppId => {
+          addUserSupplement(suppId);
+        });
+      });
+
+      showToast("🎯 " + goalData.name, "Supplements added to your library");
+      renderActiveStacks();
+    }
+
+    function renderActiveStacks() {
+      const container = document.getElementById("activeStacks");
+      const profile = getProfile();
+      const userSupps = getUserSupplements();
+      const countEl = document.getElementById("stackCount");
+      
+      if (userSupps.length === 0) {
+        container.innerHTML = `<div class="text-center" style="color: var(--text-muted); padding: 40px;"><div style="font-size: 56px; margin-bottom: 12px;" class="icon-pulse">📦</div><div style="font-size: 15px;">Select a goal to add supplements</div></div>`;
+        countEl.textContent = "(0)";
+        return;
+      }
+
+      countEl.textContent = `(${userSupps.length})`;
+      container.innerHTML = "";
+
+      userSupps.forEach((suppId, index) => {
+        const supp = getAllSupplements().find(s => s.id === suppId);
+        if (!supp) return;
+
+        const div = document.createElement("div");
+        div.style.cssText = `background: var(--glass-bg); backdrop-filter: blur(var(--blur-strong)); -webkit-backdrop-filter: blur(var(--blur-strong)); border-radius: 18px; border: 1px solid var(--glass-border); padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;`;
+        div.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="font-size: 28px;">${supp.icon}</div>
+            <div>
+              <div style="font-size: 15px; font-weight: 800;">${supp.name}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">${supp.category} · ${supp.dose}${supp.frequency !== "daily" ? ` · ${supp.frequency}` : ''}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-icon" onclick="showSupplementModal('${suppId}')">ℹ️</button>
+            <button class="btn-icon" onclick="removeUserSupplement('${suppId}')">✕</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function removeUserSupplement(suppId) {
+      const profile = getProfile();
+      profile.userSupplements = profile.userSupplements.filter(id => id !== suppId);
+      updateProfile({ userSupplements: profile.userSupplements });
+      renderActiveStacks();
+      renderToday();
+    }
+
+    function clearAllStacks() {
+      if (confirm("Clear all supplements?")) {
+        const profile = getProfile();
+        profile.userSupplements = [];
+        updateProfile({ userSupplements: profile.userSupplements });
+        renderActiveStacks();
+        renderToday();
+      }
+    }
+
+    // ==================== SUPPLEMENTS ====================
+    
+    function renderSupplementsList() {
+      const container = document.getElementById("supplementsList");
+      container.innerHTML = "";
+
+      const filtered = state.categoryFilter === "all" ? 
+        getAllSupplements() : 
+        getAllSupplements().filter(s => s.category === state.categoryFilter);
+
+      filtered.forEach(supp => {
+        const div = document.createElement("div");
+        div.className = "supplement-item";
+        div.innerHTML = `
+          <div class="supplement-info">
+            <div class="supplement-icon">${supp.icon}</div>
+            <div>
+              <div class="supplement-name">
+                ${supp.name}
+                ${supp.frequency !== "daily" ? `<span class="frequency-badge">${supp.frequency}</span>` : ''}
+              </div>
+              <div class="supplement-category">${supp.category} · ${supp.dose || "N/A"}</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-icon" onclick="showSupplementModal('${supp.id}')">ℹ️</button>
+            <button class="btn-primary" onclick="addUserSupplement('${supp.id}'); renderActiveStacks();">
+              <span>+</span> Add
+            </button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function showSupplementModal(suppId) {
+      const supp = getAllSupplements().find(s => s.id === suppId);
+      if (!supp) return;
+
+      document.getElementById("modalIcon").textContent = supp.icon;
+      document.getElementById("modalTitle").textContent = supp.name;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="modal-section">
+          <div class="modal-section-title">📖 Description</div>
+          <p>${supp.description}</p>
+        </div>
+        ${supp.benefits ? `<div class="modal-section"><div class="modal-section-title">✅ Benefits</div><ul style="list-style: none; padding: 0;">${supp.benefits.map(b => `<li style="padding: 6px 0;">• ${b}</li>`).join('')}</ul></div>` : ''}
+        <div class="modal-section"><div class="modal-section-title">⏰ Timing</div><p>${supp.timing || "Anytime"}</p></div>
+        <div class="modal-section"><div class="modal-section-title">💊 Dose</div><p>${supp.dose}</p></div>
+        <div class="modal-section"><div class="modal-section-title">📅 Frequency</div><p>${supp.frequency || "daily"}</p></div>
+        ${supp.synergy ? `<div class="modal-section"><div class="modal-section-title">🔗 Synergies</div><ul style="list-style: none; padding: 0;">${supp.synergy.map(s => `<li style="padding: 6px 0;">✓ ${s}</li>`).join('')}</ul></div>` : ''}
+        ${supp.warnings ? `<div class="modal-section"><div class="modal-section-title">⚠️ Warnings</div><ul style="list-style: none; padding: 0;">${supp.warnings.map(w => `<li style="padding: 6px 0; color: var(--warning);">⚠️ ${w}</li>`).join('')}</ul></div>` : ''}
+      `;
+      openModal("suppModal");
+    }
+
+    // ==================== DASHBOARD ====================
+    
+    let dashboardCharts = {};
+
+    function renderDashboard() {
+      const container = document.getElementById("dashboardCharts");
+      container.innerHTML = "";
+
+      const userSupps = getUserSupplements();
+      const profile = getProfile();
+
+      userSupps.forEach(suppId => {
+        const supp = getAllSupplements().find(s => s.id === suppId);
+        if (!supp) return;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <div class="card-title"><span>${supp.icon}</span><span>${supp.name}</span></div>
+              <div class="card-subtitle">30-day adherence tracking</div>
+            </div>
+          </div>
+          <div class="chart-container compact">
+            <canvas id="chart_${suppId}"></canvas>
+          </div>
+        `;
+
+        container.appendChild(card);
+
+        setTimeout(() => {
+          const canvas = document.getElementById(`chart_${suppId}`);
+          if (!canvas) return;
+
+          const ctx = canvas.getContext("2d");
+          const days = [];
+          for (let i = 29; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            days.push(d.toISOString().split("T")[0]);
+          }
+
+          const data = days.map(date => {
+            const log = profile.logs[date] || {};
+            return log[suppId] === true ? 1 : 0;
+          });
+
+          const labels = days.map(d => d.slice(5));
+
+          if (dashboardCharts[suppId]) dashboardCharts[suppId].destroy();
+
+          dashboardCharts[suppId] = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels,
+              datasets: [{
+                label: "Taken",
+                data,
+                backgroundColor: data.map(v => v === 1 ? "rgba(34, 197, 94, 0.8)" : "rgba(251, 113, 133, 0.8)"),
+                borderRadius: 6,
+                barThickness: 10
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { min: 0, max: 1, ticks: { display: false }, grid: { display: false } },
+                x: { ticks: { color: "rgba(156,163,175,0.8)", font: { size: 9 } }, grid: { display: false } }
+              },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }, 100);
+      });
+
+      if (userSupps.length === 0) {
+        container.innerHTML = `<div class="text-center" style="padding: 60px; color: var(--text-muted);"><div style="font-size: 72px; margin-bottom: 18px;" class="icon-pulse">📊</div><div style="font-size: 18px;">No data yet</div><div style="font-size: 14px; margin-top: 8px;">Add supplements to start tracking</div></div>`;
+      }
+    }
+
+    // ==================== CALENDAR ====================
+    
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      const profile = getProfile();
+      
+      const monthLabel = document.getElementById("calendarMonth");
+      const date = new Date(state.calendarYear, state.calendarMonth, 1);
+      monthLabel.textContent = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+      grid.innerHTML = "";
+
+      ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(day => {
+        const header = document.createElement("div");
+        header.style.cssText = "text-align: center; color: var(--text-muted); font-size: 11px; padding: 10px; font-weight: 800;";
+        header.textContent = day;
+        grid.appendChild(header);
+      });
+
+      const firstDay = date.getDay();
+      const daysInMonth = new Date(state.calendarYear, state.calendarMonth + 1, 0).getDate();
+      const today = getToday();
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${state.calendarYear}-${String(state.calendarMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const log = profile.logs[dateStr] || {};
+
+        const cell = document.createElement("div");
+        cell.className = "calendar-day" + (dateStr === today ? " today" : "");
+        cell.textContent = day;
+        cell.onclick = () => showCalendarModal(dateStr);
+
+        const taken = Object.values(log).filter(v => v === true).length;
+        const total = Object.keys(log).length;
+        if (total > 0) {
+          const pct = Math.round((taken / total) * 100);
+          cell.style.background = pct >= 80 ? "rgba(34,197,94,0.3)" : pct >= 50 ? "rgba(234,179,8,0.3)" : "rgba(251,113,133,0.3)";
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function showCalendarModal(dateStr) {
+      const profile = getProfile();
+      const log = profile.logs[dateStr] || {};
+
+      document.getElementById("calModalDate").textContent = new Date(dateStr).toLocaleDateString("en-US", {
+        weekday: "long", month: "long", day: "numeric", year: "numeric"
+      });
+
+      const suppsDiv = document.getElementById("calModalSupps");
+      suppsDiv.innerHTML = "";
+
+      if (Object.keys(log).length === 0) {
+        suppsDiv.innerHTML = `<div style="color: var(--text-muted); padding: 20px; text-align: center;">No supplements logged for this day</div>`;
+      } else {
+        Object.entries(log).forEach(([suppId, status]) => {
+          const supp = getAllSupplements().find(s => s.id === suppId);
+          if (!supp) return;
+
+          const div = document.createElement("div");
+          div.className = "supplement-item " + (status === true ? "taken" : "missed");
+          div.innerHTML = `
+            <div class="supplement-info">
+              <div class="supplement-icon">${supp.icon}</div>
+              <div>
+                <div class="supplement-name">${supp.name}</div>
+                <div class="supplement-category">${status === true ? "✓ Taken" : "✗ Missed"}</div>
+              </div>
+            </div>
+          `;
+          suppsDiv.appendChild(div);
+        });
+      }
+
+      openModal("calendarModal");
+    }
+
+    function changeMonth(delta) {
+      state.calendarMonth += delta;
+      if (state.calendarMonth < 0) {
+        state.calendarMonth = 11;
+        state.calendarYear--;
+      } else if (state.calendarMonth > 11) {
+        state.calendarMonth = 0;
+        state.calendarYear++;
+      }
+      saveState();
+      renderCalendar();
+    }
+
+    function goToToday() {
+      state.calendarMonth = new Date().getMonth();
+      state.calendarYear = new Date().getFullYear();
+      saveState();
+      renderCalendar();
+    }
+
+    // ==================== SETTINGS ====================
+    
+    function renderSettings() {
+      document.getElementById("profileNameInput").value = getProfile().name;
+      document.getElementById("opacitySlider").value = state.glassOpacity * 100;
+      document.getElementById("blurSlider").value = state.glassBlur;
+      document.getElementById("opacityValue").textContent = Math.round(state.glassOpacity * 100);
+      document.getElementById("blurValue").textContent = state.glassBlur;
+    }
+
+    // ==================== SIDEBAR STATS ====================
+    
+    function updateSidebarStats() {
+      const profile = getProfile();
+      const today = getToday();
+      
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dateStr = d.toISOString().split("T")[0];
+        const log = profile.logs[dateStr] || {};
+        const userSupps = getUserSupplements();
+        if (userSupps.length === 0) break;
+        const taken = Object.values(log).filter(v => v === true).length;
+        if (taken === userSupps.length) streak++;
+        else break;
+      }
+
+      document.getElementById("streakCount").textContent = streak + " days";
+
+      const todayLog = profile.logs[today] || {};
+      const userSupps = getUserSupplements();
+      const taken = Object.values(todayLog).filter(v => v === true).length;
+      const adherence = userSupps.length > 0 ? Math.round((taken / userSupps.length) * 100) : 0;
+      document.getElementById("todayAdherence").textContent = adherence + "%";
+    }
+
+    // ==================== EXPORT ====================
+    
+    function exportCSV() {
+      const profile = getProfile();
+      let csv = "Date,Supplement,Status\n";
+      Object.keys(profile.logs).forEach(date => {
+        const log = profile.logs[date];
+        Object.keys(log).forEach(suppId => {
+          const supp = getAllSupplements().find(s => s.id === suppId);
+          csv += `${date},${supp ? supp.name : suppId},${log[suppId] ? "Taken" : "Missed"}\n`;
+        });
+      });
+
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `supplement-log-${getToday()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("📊 CSV Exported", "Data downloaded");
+    }
+
+    function exportPDF() {
+      const profile = getProfile();
+      
+      const tempDiv = document.createElement("div");
+      tempDiv.style.cssText = "position: absolute; left: -9999px; width: 800px; background: white; padding: 40px; color: black;";
+      
+      const profilePic = profile.pic ? `<img src="${profile.pic}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-right: 15px;" />` : "";
+      
+      tempDiv.innerHTML = `
+        <div style="display: flex; align-items: center; margin-bottom: 20px;">
+          ${profilePic}
+          <div>
+            <h1 style="font-size: 28px; margin-bottom: 5px;">Supplement Report</h1>
+            <p style="font-size: 14px; color: #666;">Profile: ${profile.name} | ${new Date().toLocaleDateString()}</p>
+          </div>
+        </div>
+        
+        <h2 style="font-size: 20px; margin: 25px 0 15px;">Active Supplements</h2>
+        ${getUserSupplements().map(suppId => {
+          const supp = getAllSupplements().find(s => s.id === suppId);
+          return supp ? `
+            <div style="margin-bottom: 15px; padding: 12px; background: #f5f5f5; border-left: 4px solid hsl(${state.primaryHue}, 65%, 55%);">
+              <strong>${supp.icon} ${supp.name}</strong> (${supp.category})
+              <br/><span style="font-size: 12px;">Dose: ${supp.dose} | Frequency: ${supp.frequency}</span>
+            </div>
+          ` : '';
+        }).join('')}
+        
+        <h2 style="font-size: 20px; margin: 30px 0 15px;">Recent Activity (Last 14 Days)</h2>
+        ${Object.keys(profile.logs).slice(-14).reverse().map(date => {
+          const log = profile.logs[date];
+          const taken = Object.values(log).filter(v => v === true).length;
+          const total = Object.keys(log).length;
+          const pct = total > 0 ? Math.round((taken/total)*100) : 0;
+          const barColor = pct >= 80 ? "hsl(142, 65%, 55%)" : pct >= 50 ? "hsl(50, 80%, 55%)" : "hsl(340, 70%, 60%)";
+          return `
+            <div style="margin-bottom: 12px; padding: 10px; background: #f9f9f9; border-left: 3px solid ${barColor};">
+              <strong>${date}</strong>: ${taken}/${total} supplements taken (${pct}%)
+            </div>
+          `;
+        }).join('')}
+      `;
+      
+      document.body.appendChild(tempDiv);
+      
+      html2canvas(tempDiv, { scale: 2 }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+        const imgWidth = 210;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        
+        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+        pdf.save(`supplement-report-${profile.name}-${getToday()}.pdf`);
+        
+        document.body.removeChild(tempDiv);
+        showToast("📄 PDF Exported", "Detailed report with charts downloaded");
+      });
+    }
+
+    function emailPDF() {
+      const profile = getProfile();
+      const subject = `Supplement Tracking Report - ${profile.name}`;
+      const body = `Hi,\n\nPlease find my supplement tracking report.\n\nProfile: ${profile.name}\nDate: ${new Date().toLocaleDateString()}\nTotal Supplements: ${getUserSupplements().length}\n\nGenerated by Supplement Pro`;
+      
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      showToast("📧 Email Opened", "Email client opened. Attach PDF manually");
+    }
+
+    function exportAllData() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `supplement-backup-${getToday()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("💾 Backup Created", "All data exported");
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (confirm("Import will replace all current data. Continue?")) {
+            state = imported;
+            saveState();
+            initTheme();
+            renderAll();
+            showToast("📥 Data Imported", "Successfully loaded backup");
+          }
+        } catch (err) {
+          showToast("❌ Import Failed", "Invalid backup file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== INIT ====================
+    
+    function renderAll() {
+      renderProfileSelector();
+      renderProfilePic();
+      updateSidebarStats();
+      switchView("today");
+    }
+
+    function init() {
+      loadState();
+      initTheme();
+      renderAll();
+
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.onclick = () => switchView(item.dataset.view);
+      });
+
+      document.getElementById("toggleDarkMode").onclick = toggleTheme;
+      document.querySelectorAll(".theme-color").forEach(color => {
+        color.onclick = () => changeThemeColor(parseInt(color.dataset.hue));
+      });
+
+      document.getElementById("profileSelect").onchange = (e) => changeProfile(e.target.value);
+
+      document.getElementById("profilePicInput").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const profile = getProfile();
+          profile.pic = evt.target.result;
+          updateProfile(profile);
+          renderProfilePic();
+          showToast("✅ Profile Pic Updated", "Image saved");
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById("opacitySlider").oninput = (e) => changeGlassOpacity(e.target.value);
+      document.getElementById("blurSlider").oninput = (e) => changeGlassBlur(e.target.value);
+
+      document.getElementById("modalClose").onclick = () => closeModal("suppModal");
+      document.getElementById("suppModal").onclick = (e) => {
+        if (e.target.id === "suppModal") closeModal("suppModal");
+      };
+
+      document.getElementById("exportPDF").onclick = exportPDF;
+      document.getElementById("emailPDF").onclick = emailPDF;
+
+      document.querySelectorAll(".category-btn").forEach(btn => {
+        btn.onclick = () => {
+          state.categoryFilter = btn.dataset.category;
+          document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderSupplementsList();
+        };
+      });
+
+      document.getElementById("addSuppForm").onsubmit = (e) => {
+        e.preventDefault();
+        const name = document.getElementById("suppName").value.trim();
+        const category = document.getElementById("suppCategory").value;
+        const frequency = document.getElementById("suppFrequency").value;
+        const icon = document.getElementById("suppIcon").value.trim() || "💊";
+        const description = document.getElementById("suppDesc").value.trim();
+        const dose = document.getElementById("suppDose").value.trim();
+
+        if (!name) return;
+
+        const id = "custom_" + name.toLowerCase().replace(/[^a-z0-9]/g, "_");
+        state.customSupplements.push({ id, name, category, icon, frequency, description, dose, timing: "Anytime" });
+        saveState();
+        
+        closeModal("addSuppModal");
+        document.getElementById("addSuppForm").reset();
+        renderSupplementsList();
+        showToast("✅ Supplement Added", `${name} added to library`);
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
