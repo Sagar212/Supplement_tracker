@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Supplement Command Center Ultimate</title>
+  <title>Supplement Command Center Pro</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -31,17 +31,7 @@
       --orb3: hsl(calc(var(--primary-hue) + 60), 65%, 58%);
     }
 
-    [data-theme="dark"] {
-      --bg-gradient: radial-gradient(circle at top left, #0a0e27, #000000 40%, #000000);
-      --glass-bg: rgba(0, 0, 0, var(--glass-opacity));
-      --glass-border: rgba(255, 255, 255, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
@@ -51,28 +41,13 @@
       overflow-x: hidden;
     }
 
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+    body { display: flex; align-items: center; justify-content: center; padding: 16px; }
 
     @media (max-width: 768px) {
-      body {
-        padding: 8px;
-        display: block;
-        overflow-y: auto;
-      }
+      body { padding: 8px; display: block; overflow-y: auto; }
     }
 
-    .background-orbs {
-      position: fixed;
-      inset: 0;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: -1;
-    }
+    .background-orbs { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
 
     @keyframes float-orb-1 {
       0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.6; }
@@ -84,40 +59,11 @@
       50% { transform: translate3d(-30px, 30px, 0) scale(1.15); opacity: 0.85; }
     }
 
-    .orb {
-      position: absolute;
-      filter: blur(95px);
-      border-radius: 999px;
-    }
+    .orb { position: absolute; filter: blur(95px); border-radius: 999px; }
+    .orb.orb-1 { width: 520px; height: 520px; background: var(--orb1); top: -160px; left: -120px; animation: float-orb-1 28s ease-in-out infinite; }
+    .orb.orb-2 { width: 480px; height: 480px; background: var(--orb2); bottom: -180px; right: -140px; animation: float-orb-2 34s ease-in-out infinite; }
+    .orb.orb-3 { width: 440px; height: 440px; background: var(--orb3); top: 30%; left: 50%; animation: float-orb-2 40s ease-in-out infinite reverse; }
 
-    .orb.orb-1 {
-      width: 520px;
-      height: 520px;
-      background: var(--orb1);
-      top: -160px;
-      left: -120px;
-      animation: float-orb-1 28s ease-in-out infinite;
-    }
-
-    .orb.orb-2 {
-      width: 480px;
-      height: 480px;
-      background: var(--orb2);
-      bottom: -180px;
-      right: -140px;
-      animation: float-orb-2 34s ease-in-out infinite;
-    }
-
-    .orb.orb-3 {
-      width: 440px;
-      height: 440px;
-      background: var(--orb3);
-      top: 30%;
-      left: 50%;
-      animation: float-orb-2 40s ease-in-out infinite reverse;
-    }
-
-    /* Selective animations - only on specific icons */
     @keyframes icon-bounce {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
@@ -128,371 +74,126 @@
       50% { transform: scale(1.12); }
     }
 
-    .icon-animated {
-      display: inline-block;
-      animation: icon-bounce 2.5s ease-in-out infinite;
+    @keyframes cascade-enter {
+      from { opacity: 0; transform: translateY(30px) scale(0.9); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .icon-pulse {
-      display: inline-block;
-      animation: icon-pulse 2.5s ease-in-out infinite;
+    .cascade-item { animation: cascade-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .icon-animated { display: inline-block; animation: icon-bounce 2.5s ease-in-out infinite; }
+    .icon-pulse { display: inline-block; animation: icon-pulse 2.5s ease-in-out infinite; }
+    .nav-item.active .icon { animation: icon-bounce 2.5s ease-in-out infinite; }
+
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
     }
 
-    /* NO animation on nav items by default */
-    .nav-item.active .icon {
-      animation: icon-bounce 2.5s ease-in-out infinite;
+    .ripple-container { position: relative; overflow: hidden; }
+    .ripple { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.6); transform: scale(0); animation: ripple 0.6s ease-out; pointer-events: none; }
+
+    @keyframes button-loading-spinner {
+      from { transform: rotate(0turn); }
+      to { transform: rotate(1turn); }
     }
 
-    .shell {
-      width: 100%;
-      max-width: 1680px;
-      min-height: 90vh;
-      border-radius: 28px;
-      background: linear-gradient(135deg, rgba(148, 163, 184, 0.16), var(--glass-bg));
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-soft);
-      backdrop-filter: blur(var(--blur-strong));
-      -webkit-backdrop-filter: blur(var(--blur-strong));
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      overflow: hidden;
-      position: relative;
-      animation: shell-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    .btn-loading { pointer-events: none; opacity: 0.7; }
+    .btn-loading::after { content: ""; position: absolute; width: 16px; height: 16px; top: 0; left: 0; right: 0; bottom: 0; margin: auto; border: 3px solid transparent; border-top-color: #ffffff; border-radius: 50%; animation: button-loading-spinner 0.8s ease infinite; }
+    .btn-loading .btn-text { visibility: hidden; }
+
+    .hover-detail { 
+      position: absolute; 
+      top: 100%; 
+      left: 0; 
+      margin-top: 8px; 
+      background: linear-gradient(135deg, rgba(148, 163, 184, 0.25), rgba(15, 23, 42, 0.98)); 
+      backdrop-filter: blur(30px); 
+      border: 2px solid var(--accent); 
+      border-radius: 16px; 
+      padding: 16px; 
+      min-width: 320px; 
+      max-width: 400px; 
+      z-index: 1000; 
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9); 
+      pointer-events: none; 
+      opacity: 0; 
+      transform: translateY(-10px); 
+      transition: opacity 200ms ease, transform 200ms ease;
     }
+    .hover-detail.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .hover-detail-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .hover-detail-text { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 8px; }
+    .hover-detail-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 10px; margin: 2px; }
+
+    .shell { width: 100%; max-width: 1680px; min-height: 90vh; border-radius: 28px; background: linear-gradient(135deg, rgba(148, 163, 184, 0.16), var(--glass-bg)); border: 1px solid var(--glass-border); box-shadow: var(--shadow-soft); backdrop-filter: blur(var(--blur-strong)); display: grid; grid-template-columns: 280px 1fr; overflow: hidden; position: relative; animation: shell-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 
     @keyframes shell-enter {
       from { opacity: 0; transform: scale(0.96) translateY(20px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    @media (max-width: 1024px) {
-      .shell { grid-template-columns: 240px 1fr; }
-    }
+    @media (max-width: 1024px) { .shell { grid-template-columns: 240px 1fr; } }
+    @media (max-width: 768px) { .shell { grid-template-columns: 1fr; border-radius: 24px; min-height: auto; } }
 
-    @media (max-width: 768px) {
-      .shell { grid-template-columns: 1fr; border-radius: 24px; min-height: auto; }
-    }
+    .sidebar { padding: 20px 18px; border-right: 1px solid rgba(148, 163, 184, 0.28); background: radial-gradient(circle at top, rgba(148, 163, 184, 0.24), transparent 60%); overflow-y: auto; max-height: 100vh; }
 
-    .sidebar {
-      padding: 20px 18px;
-      border-right: 1px solid rgba(148, 163, 184, 0.28);
-      background: radial-gradient(circle at top, rgba(148, 163, 184, 0.24), transparent 60%);
-      overflow-y: auto;
-      max-height: 100vh;
-    }
+    @media (max-width: 768px) { .sidebar { border-right: none; border-bottom: 1px solid rgba(148, 163, 184, 0.28); padding: 16px; max-height: none; } }
 
-    @media (max-width: 768px) {
-      .sidebar { border-right: none; border-bottom: 1px solid rgba(148, 163, 184, 0.28); padding: 16px; max-height: none; }
-    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .brand-logo { width: 40px; height: 40px; border-radius: 16px; background: radial-gradient(circle at 30% 0%, var(--orb1), var(--orb3)); box-shadow: 0 16px 48px var(--accent-soft); position: relative; overflow: hidden; }
+    .brand-logo::after { content: "💊"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .brand-text { display: flex; flex-direction: column; gap: 3px; }
+    .brand-title { font-weight: 800; letter-spacing: -0.01em; font-size: 15px; }
+    .brand-subtitle { font-size: 10px; color: var(--text-muted); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
+    .profile-section { background: var(--glass-bg); backdrop-filter: blur(calc(var(--glass-blur) * 0.8px)); border-radius: 16px; padding: 14px; margin-bottom: 18px; border: 1px solid var(--glass-border); }
+    .profile-header { display: flex; align-items: center; gap: 12px; }
+    .profile-pic-container { position: relative; width: 48px; height: 48px; }
+    .profile-pic { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; border: 2px solid var(--accent); background: var(--glass-bg); cursor: pointer; transition: all 220ms ease; }
+    .profile-pic:hover { transform: scale(1.08); box-shadow: 0 8px 24px var(--accent-soft); }
+    .profile-pic-default { width: 48px; height: 48px; border-radius: 999px; border: 2px solid var(--accent); background: linear-gradient(135deg, var(--accent), var(--orb1)); display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; transition: all 220ms ease; }
+    .profile-pic-default:hover { transform: scale(1.08); box-shadow: 0 8px 24px var(--accent-soft); }
 
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 16px;
-      background: radial-gradient(circle at 30% 0%, var(--orb1), var(--orb3));
-      box-shadow: 0 16px 48px var(--accent-soft);
-      position: relative;
-      overflow: hidden;
-    }
+    .profile-info { flex: 1; }
+    .profile-selector { display: flex; align-items: center; gap: 8px; }
+    .profile-selector select { flex: 1; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.9); color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 200ms ease; }
+    .profile-selector select:hover { border-color: var(--accent); }
 
-    .brand-logo::after {
-      content: "💊";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
+    .sidebar-section-title { font-size: 9px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--text-muted); margin: 18px 0 10px; font-weight: 700; }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item { border-radius: 999px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--text-muted); transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1); border: 1px solid transparent; user-select: none; position: relative; overflow: hidden; }
+    .nav-item::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at left, var(--accent), transparent 70%); opacity: 0; transition: opacity 250ms ease; }
+    .nav-item span.icon { font-size: 18px; width: 20px; text-align: center; position: relative; z-index: 1; }
+    .nav-item span.label { position: relative; z-index: 1; }
+    .nav-item.active { background: radial-gradient(circle at top left, var(--accent-soft), rgba(15, 23, 42, 0.96)); color: var(--text-main); border-color: var(--accent); box-shadow: 0 10px 24px var(--accent-soft); transform: translateX(4px); }
+    .nav-item.active::before { opacity: 0.3; }
+    .nav-item:hover:not(.active) { background: rgba(15, 23, 42, 0.85); color: var(--text-main); transform: translateX(3px); border-color: rgba(148, 163, 184, 0.4); }
 
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .sidebar-footer { margin-top: 20px; padding-top: 14px; border-top: 1px dashed rgba(148, 163, 184, 0.45); font-size: 11px; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px; }
+    .sidebar-footer strong { color: var(--accent); font-weight: 700; }
 
-    .brand-title {
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      font-size: 15px;
-    }
+    .main-content { padding: 22px; overflow-y: auto; max-height: 100vh; }
+    @media (max-width: 768px) { .main-content { padding: 16px; max-height: none; } }
 
-    .brand-subtitle {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .profile-section {
-      background: var(--glass-bg);
-      backdrop-filter: blur(calc(var(--glass-blur) * 0.8px));
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 18px;
-      border: 1px solid var(--glass-border);
-    }
-
-    .profile-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .profile-pic-container {
-      position: relative;
-      width: 48px;
-      height: 48px;
-    }
-
-    .profile-pic {
-      width: 48px;
-      height: 48px;
-      border-radius: 999px;
-      object-fit: cover;
-      border: 2px solid var(--accent);
-      background: var(--glass-bg);
-      cursor: pointer;
-      transition: all 220ms ease;
-    }
-
-    .profile-pic:hover {
-      transform: scale(1.08);
-      box-shadow: 0 8px 24px var(--accent-soft);
-    }
-
-    .profile-pic-default {
-      width: 48px;
-      height: 48px;
-      border-radius: 999px;
-      border: 2px solid var(--accent);
-      background: linear-gradient(135deg, var(--accent), var(--orb1));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      cursor: pointer;
-      transition: all 220ms ease;
-    }
-
-    .profile-pic-default:hover {
-      transform: scale(1.08);
-      box-shadow: 0 8px 24px var(--accent-soft);
-    }
-
-    .profile-info {
-      flex: 1;
-    }
-
-    .profile-selector {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .profile-selector select {
-      flex: 1;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.5);
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 200ms ease;
-    }
-
-    .profile-selector select:hover {
-      border-color: var(--accent);
-    }
-
-    .sidebar-section-title {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.18em;
-      color: var(--text-muted);
-      margin: 18px 0 10px;
-      font-weight: 700;
-    }
-
-    .nav-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .nav-item {
-      border-radius: 999px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
-      border: 1px solid transparent;
-      user-select: none;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .nav-item::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at left, var(--accent), transparent 70%);
-      opacity: 0;
-      transition: opacity 250ms ease;
-    }
-
-    .nav-item span.icon {
-      font-size: 18px;
-      width: 20px;
-      text-align: center;
-      position: relative;
-      z-index: 1;
-    }
-
-    .nav-item span.label {
-      position: relative;
-      z-index: 1;
-    }
-
-    .nav-item.active {
-      background: radial-gradient(circle at top left, var(--accent-soft), rgba(15, 23, 42, 0.96));
-      color: var(--text-main);
-      border-color: var(--accent);
-      box-shadow: 0 10px 24px var(--accent-soft);
-      transform: translateX(4px);
-    }
-
-    .nav-item.active::before {
-      opacity: 0.3;
-    }
-
-    .nav-item:hover:not(.active) {
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text-main);
-      transform: translateX(3px);
-      border-color: rgba(148, 163, 184, 0.4);
-    }
-
-    .sidebar-footer {
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.45);
-      font-size: 11px;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .sidebar-footer strong {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .main-content {
-      padding: 22px;
-      overflow-y: auto;
-      max-height: 100vh;
-    }
-
-    @media (max-width: 768px) {
-      .main-content { padding: 16px; max-height: none; }
-    }
-
-    .content-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-      gap: 16px;
-      animation: slide-down 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    .content-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 16px; animation: slide-down 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 
     @keyframes slide-down {
       from { opacity: 0; transform: translateY(-20px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .content-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, var(--text-main), var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
+    .content-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(135deg, var(--text-main), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    @media (max-width: 768px) { .content-title { font-size: 22px; } }
 
-    @media (max-width: 768px) {
-      .content-title { font-size: 22px; }
-    }
-
-    .chip {
-      font-size: 11px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.5);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(calc(var(--glass-blur) * 0.7px));
-      transition: all 200ms ease;
-      font-weight: 600;
-    }
-
-    .chip:hover {
-      transform: scale(1.05);
-      border-color: var(--accent);
-    }
-
-    .chip-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-      animation: pulse-dot 2.5s ease-in-out infinite;
-    }
+    .chip { font-size: 11px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.5); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px; background: var(--glass-bg); backdrop-filter: blur(calc(var(--glass-blur) * 0.7px)); transition: all 200ms ease; font-weight: 600; }
+    .chip:hover { transform: scale(1.05); border-color: var(--accent); }
+    .chip-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); animation: pulse-dot 2.5s ease-in-out infinite; }
 
     @keyframes pulse-dot {
       0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }
       50% { box-shadow: 0 0 0 7px var(--accent-soft); }
     }
 
-    .card {
-      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.1), var(--glass-bg));
-      border-radius: var(--radius-card);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.75);
-      backdrop-filter: blur(var(--blur-strong));
-      -webkit-backdrop-filter: blur(var(--blur-strong));
-      padding: 20px;
-      margin-bottom: 18px;
-      position: relative;
-      overflow: hidden;
-      transform: translateY(0) scale(1);
-      transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
-                  box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1),
-                  border-color 250ms ease;
-      animation: card-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
+    .card { background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.1), var(--glass-bg)); border-radius: var(--radius-card); border: 1px solid var(--glass-border); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.75); backdrop-filter: blur(var(--blur-strong)); padding: 20px; margin-bottom: 18px; position: relative; overflow: hidden; transform: translateY(0) scale(1); transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1), border-color 250ms ease; animation: card-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 
     @keyframes card-enter {
       from { opacity: 0; transform: translateY(30px) scale(0.95); }
@@ -501,611 +202,153 @@
 
     .card:nth-child(2) { animation-delay: 0.1s; }
     .card:nth-child(3) { animation-delay: 0.2s; }
+    .card::before { content: ""; position: absolute; inset: -50%; background: radial-gradient(circle at 0 0, var(--accent), transparent 65%); opacity: 0; transform: translate3d(-15px, -15px, 0); transition: opacity 300ms ease-out, transform 300ms ease-out; pointer-events: none; }
+    .card:hover { transform: translateY(-5px) scale(1.01); box-shadow: 0 30px 65px rgba(15, 23, 42, 0.9); border-color: rgba(226, 232, 240, 0.7); }
+    .card:hover::before { opacity: 0.15; transform: translate3d(0, 0, 0); }
 
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: -50%;
-      background: radial-gradient(circle at 0 0, var(--accent), transparent 65%);
-      opacity: 0;
-      transform: translate3d(-15px, -15px, 0);
-      transition: opacity 300ms ease-out, transform 300ms ease-out;
-      pointer-events: none;
-    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 14px; flex-wrap: wrap; }
+    .card-title { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+    .card-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
 
-    .card:hover {
-      transform: translateY(-5px) scale(1.01);
-      box-shadow: 0 30px 65px rgba(15, 23, 42, 0.9);
-      border-color: rgba(226, 232, 240, 0.7);
-    }
+    .btn-primary { border-radius: 999px; padding: 10px 20px; border: none; cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--orb1)); color: #022c22; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 14px 35px var(--accent-soft); transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1); white-space: nowrap; position: relative; overflow: hidden; }
+    .btn-primary::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.6), transparent 65%); opacity: 0; transform: translateX(-50%); transition: all 300ms ease-out; }
+    .btn-primary:hover:not(.btn-loading) { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 45px var(--accent); filter: brightness(1.15); }
+    .btn-primary:hover:not(.btn-loading)::before { opacity: 1; transform: translateX(15%); }
+    .btn-primary:active:not(.btn-loading) { transform: translateY(0) scale(0.98); }
 
-    .card:hover::before {
-      opacity: 0.15;
-      transform: translate3d(0, 0, 0);
-    }
+    .btn-secondary { border-radius: 999px; padding: 8px 16px; border: 1px solid rgba(148, 163, 184, 0.6); background: rgba(15, 23, 42, 0.85); color: var(--text-muted); cursor: pointer; font-size: 11px; display: inline-flex; align-items: center; gap: 7px; transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1); white-space: nowrap; font-weight: 700; position: relative; overflow: hidden; }
+    .btn-secondary:hover { background: rgba(15, 23, 42, 1); color: var(--text-main); transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.9); border-color: var(--accent); }
+    .btn-secondary:active { transform: translateY(0) scale(0.98); }
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
+    .btn-icon { border-radius: 999px; padding: 6px 12px; border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.9); color: var(--text-muted); cursor: pointer; font-size: 10px; display: inline-flex; align-items: center; gap: 5px; transition: all 180ms ease; font-weight: 700; position: relative; overflow: hidden; }
+    .btn-icon:hover { background: rgba(15, 23, 42, 1); color: var(--text-main); transform: scale(1.08); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.8); }
+    .btn-icon:active { transform: scale(0.95); }
+    .btn-icon.btn-taken { background: rgba(34, 197, 94, 0.3); border-color: rgba(34, 197, 94, 0.6); color: #bbf7d0; }
+    .btn-icon.btn-missed { background: rgba(251, 113, 133, 0.3); border-color: rgba(251, 113, 133, 0.6); color: #fecaca; }
 
-    .card-title {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .chart-container { position: relative; height: 280px; margin: 18px 0; background: rgba(15, 23, 42, 0.5); border-radius: 16px; padding: 16px; border: 1px solid rgba(148, 163, 184, 0.2); }
+    @media (max-width: 768px) { .chart-container { height: 220px; } }
+    .chart-container.compact { height: 180px; }
 
-    .card-subtitle {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 5px;
-      line-height: 1.5;
-    }
-
-    .btn-primary {
-      border-radius: 999px;
-      padding: 10px 20px;
-      border: none;
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--accent), var(--orb1));
-      color: #022c22;
-      font-size: 12px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 14px 35px var(--accent-soft);
-      transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1);
-      white-space: nowrap;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-primary::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.6), transparent 65%);
-      opacity: 0;
-      transform: translateX(-50%);
-      transition: all 300ms ease-out;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 18px 45px var(--accent);
-      filter: brightness(1.15);
-    }
-
-    .btn-primary:hover::before {
-      opacity: 1;
-      transform: translateX(15%);
-    }
-
-    .btn-secondary {
-      border-radius: 999px;
-      padding: 8px 16px;
-      border: 1px solid rgba(148, 163, 184, 0.6);
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
-      white-space: nowrap;
-      font-weight: 700;
-    }
-
-    .btn-secondary:hover {
-      background: rgba(15, 23, 42, 1);
-      color: var(--text-main);
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.9);
-      border-color: var(--accent);
-    }
-
-    .btn-icon {
-      border-radius: 999px;
-      padding: 6px 12px;
-      border: 1px solid rgba(148, 163, 184, 0.5);
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 180ms ease;
-      font-weight: 700;
-    }
-
-    .btn-icon:hover {
-      background: rgba(15, 23, 42, 1);
-      color: var(--text-main);
-      transform: scale(1.08);
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.8);
-    }
-
-    .btn-icon.btn-taken {
-      background: rgba(34, 197, 94, 0.3);
-      border-color: rgba(34, 197, 94, 0.6);
-      color: #bbf7d0;
-    }
-
-    .btn-icon.btn-missed {
-      background: rgba(251, 113, 133, 0.3);
-      border-color: rgba(251, 113, 133, 0.6);
-      color: #fecaca;
-    }
-
-    .chart-container {
-      position: relative;
-      height: 280px;
-      margin: 18px 0;
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 16px;
-      padding: 16px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-
-    @media (max-width: 768px) {
-      .chart-container { height: 220px; }
-    }
-
-    .chart-container.compact {
-      height: 180px;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.88);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 9998;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      animation: fade-in 250ms ease;
-      padding: 20px;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(6px); z-index: 9998; display: none; align-items: center; justify-content: center; animation: fade-in 250ms ease; padding: 20px; }
+    .modal-overlay.active { display: flex; }
 
     @keyframes fade-in {
       from { opacity: 0; }
       to { opacity: 1; }
     }
 
-    .modal {
-      background: linear-gradient(135deg, rgba(148, 163, 184, 0.2), rgba(15, 23, 42, 0.98));
-      backdrop-filter: blur(calc(var(--glass-blur) * 1.5px));
-      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.5px));
-      border: 2px solid var(--glass-border);
-      border-radius: 28px;
-      padding: 28px;
-      max-width: 620px;
-      width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
-      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.95);
-      animation: modal-enter 400ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    .modal { background: linear-gradient(135deg, rgba(148, 163, 184, 0.2), rgba(15, 23, 42, 0.98)); backdrop-filter: blur(calc(var(--glass-blur) * 1.5px)); border: 2px solid var(--glass-border); border-radius: 28px; padding: 28px; max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.95); animation: modal-enter 400ms cubic-bezier(0.16, 1, 0.3, 1); }
 
     @keyframes modal-enter {
       from { opacity: 0; transform: scale(0.9) translateY(30px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 22px;
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .modal-title { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 12px; }
+    .modal-close { width: 38px; height: 38px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.9); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: all 180ms ease; }
+    .modal-close:hover { background: rgba(251, 113, 133, 0.3); border-color: var(--danger); color: #fecaca; transform: rotate(90deg) scale(1.1); }
+
+    .modal-body { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+    .modal-section { margin-bottom: 18px; }
+    .modal-section-title { font-size: 14px; font-weight: 800; color: var(--text-main); margin-bottom: 9px; display: flex; align-items: center; gap: 8px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 11px; font-weight: 700; color: var(--text-main); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .form-input { width: 100%; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.9); color: var(--text-main); font-size: 12px; transition: all 200ms ease; }
+    .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    textarea.form-input { resize: vertical; min-height: 80px; font-family: inherit; }
+
+    .multi-select-container { position: relative; }
+    .multi-select-display { min-height: 42px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.9); color: var(--text-main); font-size: 12px; cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; transition: all 200ms ease; }
+    .multi-select-display:hover, .multi-select-display.open { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .multi-select-tag { padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text-main); font-size: 11px; display: flex; align-items: center; gap: 6px; }
+    .multi-select-tag .remove { cursor: pointer; font-weight: bold; opacity: 0.7; transition: opacity 180ms; }
+    .multi-select-tag .remove:hover { opacity: 1; }
+
+    .multi-select-dropdown { position: absolute; top: 100%; left: 0; right: 0; margin-top: 6px; max-height: 200px; overflow-y: auto; background: rgba(15, 23, 42, 0.98); border: 1px solid var(--accent); border-radius: 14px; backdrop-filter: blur(20px); z-index: 100; display: none; animation: dropdown-enter 200ms ease; }
+
+    @keyframes dropdown-enter {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .modal-title {
-      font-size: 22px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .multi-select-dropdown.open { display: block; }
+    .multi-select-option { padding: 10px 14px; cursor: pointer; transition: background 180ms; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+    .multi-select-option:hover { background: rgba(148, 163, 184, 0.2); }
+    .multi-select-option input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
 
-    .modal-close {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.5);
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      transition: all 180ms ease;
-    }
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .theme-color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .theme-color { aspect-ratio: 1; border-radius: 14px; cursor: pointer; border: 2px solid transparent; transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1); position: relative; }
+    .theme-color:hover { transform: scale(1.12); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+    .theme-color.active { border-color: white; box-shadow: 0 0 0 3px var(--accent-soft); transform: scale(1.08); }
+    .theme-color.active::after { content: "✓"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 16px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
 
-    .modal-close:hover {
-      background: rgba(251, 113, 133, 0.3);
-      border-color: var(--danger);
-      color: #fecaca;
-      transform: rotate(90deg) scale(1.1);
-    }
+    .slider-container { margin-top: 14px; }
+    .slider { width: 100%; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.3); outline: none; -webkit-appearance: none; }
+    .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 999px; background: var(--accent); cursor: pointer; box-shadow: 0 4px 12px var(--accent-soft); transition: all 180ms ease; }
+    .slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    .slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: var(--accent); cursor: pointer; border: none; box-shadow: 0 4px 12px var(--accent-soft); }
 
-    .modal-body {
-      font-size: 13px;
-      line-height: 1.7;
-      color: var(--text-muted);
-    }
+    .timeline-view-toggle { display: flex; gap: 8px; padding: 4px; background: rgba(15, 23, 42, 0.8); border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.4); flex-wrap: wrap; }
+    .timeline-view-btn { padding: 6px 14px; border-radius: 999px; border: none; background: transparent; color: var(--text-muted); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 180ms ease; }
+    .timeline-view-btn.active { background: var(--accent); color: #022c22; }
 
-    .modal-section {
-      margin-bottom: 18px;
-    }
+    .timeline-slot { background: var(--glass-bg); backdrop-filter: blur(calc(var(--glass-blur) * 0.8px)); border-radius: 18px; border: 1px solid var(--glass-border); padding: 16px; margin-bottom: 14px; transition: all 200ms ease; }
+    .timeline-slot:hover { transform: translateX(4px); border-color: var(--accent); }
 
-    .modal-section-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 9px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .supplement-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 13px; background: rgba(15, 23, 42, 0.7); border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.3); transition: all 180ms ease; cursor: pointer; margin-bottom: 9px; position: relative; }
+    .supplement-item:hover { background: rgba(15, 23, 42, 0.85); transform: translateX(3px); border-color: var(--accent); }
+    .supplement-item.taken { background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(15, 23, 42, 0.9)); border-color: rgba(34, 197, 94, 0.6); }
+    .supplement-item.missed { background: linear-gradient(135deg, rgba(251, 113, 133, 0.25), rgba(15, 23, 42, 0.9)); border-color: rgba(251, 113, 133, 0.6); }
 
-    .form-group {
-      margin-bottom: 16px;
-    }
+    .supplement-info { display: flex; align-items: center; gap: 11px; flex: 1; }
+    .supplement-icon { font-size: 22px; }
+    .supplement-name { font-size: 13px; font-weight: 700; }
+    .supplement-category { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .supplement-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .supplement-note { font-size: 11px; color: var(--info); background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 6px 10px; margin-top: 6px; font-style: italic; }
 
-    .form-label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 7px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
+    .frequency-badge { font-size: 9px; padding: 2px 8px; border-radius: 999px; background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd; margin-left: 6px; }
+    .timing-badge { font-size: 9px; padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; margin-left: 6px; }
 
-    .form-input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.5);
-      background: rgba(15, 23, 42, 0.9);
-      color: var(--text-main);
-      font-size: 12px;
-      transition: all 200ms ease;
-    }
+    .category-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .category-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.5); background: rgba(15, 23, 42, 0.8); color: var(--text-muted); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 180ms ease; position: relative; overflow: hidden; }
+    .category-btn.active { background: var(--accent); color: #022c22; border-color: var(--accent); }
 
-    .form-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .calendar-day { aspect-ratio: 1; padding: 10px; border-radius: 14px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; transition: all 200ms ease; position: relative; }
+    .calendar-day:hover { transform: scale(1.08); border-color: var(--accent); box-shadow: 0 8px 24px var(--accent-soft); }
+    .calendar-day.today { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); font-weight: 800; }
 
-    textarea.form-input {
-      resize: vertical;
-      min-height: 80px;
-      font-family: inherit;
-    }
+    .supplements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .supplements-compact { display: flex; flex-direction: column; gap: 8px; }
 
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px;
-    }
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .mt-4 { margin-top: 16px; }
 
-    .settings-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(var(--blur-strong));
-      -webkit-backdrop-filter: blur(var(--blur-strong));
-      border-radius: 18px;
-      border: 1px solid var(--glass-border);
-      padding: 18px;
-    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
 
-    .theme-color-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
+    input[type="file"] { display: none; }
+    .edit-icon { cursor: pointer; opacity: 0.7; transition: all 180ms ease; }
+    .edit-icon:hover { opacity: 1; transform: scale(1.2); }
 
-    .theme-color {
-      aspect-ratio: 1;
-      border-radius: 14px;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-    }
+    .warning-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.5); color: #fbbf24; font-size: 10px; margin: 4px; }
+    .note-display { background: rgba(59, 130, 246, 0.1); border-left: 3px solid var(--info); padding: 10px; border-radius: 8px; margin-top: 8px; font-size: 12px; line-height: 1.6; }
+    .note-display strong { color: var(--info); display: block; margin-bottom: 4px; font-size: 11px; }
 
-    .theme-color:hover {
-      transform: scale(1.12);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    }
-
-    .theme-color.active {
-      border-color: white;
-      box-shadow: 0 0 0 3px var(--accent-soft);
-      transform: scale(1.08);
-    }
-
-    .theme-color.active::after {
-      content: "✓";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-weight: 900;
-      font-size: 16px;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-    }
-
-    .slider-container {
-      margin-top: 14px;
-    }
-
-    .slider {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.3);
-      outline: none;
-      -webkit-appearance: none;
-    }
-
-    .slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      background: var(--accent);
-      cursor: pointer;
-      box-shadow: 0 4px 12px var(--accent-soft);
-      transition: all 180ms ease;
-    }
-
-    .slider::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-    }
-
-    .slider::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      background: var(--accent);
-      cursor: pointer;
-      border: none;
-      box-shadow: 0 4px 12px var(--accent-soft);
-    }
-
-    .timeline-view-toggle {
-      display: flex;
-      gap: 8px;
-      padding: 4px;
-      background: rgba(15, 23, 42, 0.8);
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-    }
-
-    .timeline-view-btn {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 180ms ease;
-    }
-
-    .timeline-view-btn.active {
-      background: var(--accent);
-      color: #022c22;
-    }
-
-    .timeline-slot {
-      background: var(--glass-bg);
-      backdrop-filter: blur(calc(var(--glass-blur) * 0.8px));
-      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.8px));
-      border-radius: 18px;
-      border: 1px solid var(--glass-border);
-      padding: 16px;
-      margin-bottom: 14px;
-      transition: all 200ms ease;
-    }
-
-    .timeline-slot:hover {
-      transform: translateX(4px);
-      border-color: var(--accent);
-    }
-
-    .supplement-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 13px;
-      background: rgba(15, 23, 42, 0.7);
-      border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      transition: all 180ms ease;
-      cursor: pointer;
-      margin-bottom: 9px;
-    }
-
-    .supplement-item:hover {
-      background: rgba(15, 23, 42, 0.85);
-      transform: translateX(3px);
-      border-color: var(--accent);
-    }
-
-    .supplement-item.taken {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(15, 23, 42, 0.9));
-      border-color: rgba(34, 197, 94, 0.6);
-    }
-
-    .supplement-item.missed {
-      background: linear-gradient(135deg, rgba(251, 113, 133, 0.25), rgba(15, 23, 42, 0.9));
-      border-color: rgba(251, 113, 133, 0.6);
-    }
-
-    .supplement-info {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .supplement-icon {
-      font-size: 22px;
-    }
-
-    .supplement-name {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .supplement-category {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .supplement-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .frequency-badge {
-      font-size: 9px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(59, 130, 246, 0.2);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      color: #93c5fd;
-      margin-left: 6px;
-    }
-
-    .category-filter {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .category-btn {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.5);
-      background: rgba(15, 23, 42, 0.8);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 180ms ease;
-    }
-
-    .category-btn.active {
-      background: var(--accent);
-      color: #022c22;
-      border-color: var(--accent);
-    }
-
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-    }
-
-    .calendar-day {
-      aspect-ratio: 1;
-      padding: 10px;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 12px;
-      transition: all 200ms ease;
-      position: relative;
-    }
-
-    .calendar-day:hover {
-      transform: scale(1.08);
-      border-color: var(--accent);
-      box-shadow: 0 8px 24px var(--accent-soft);
-    }
-
-    .calendar-day.today {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
-      font-weight: 800;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .text-center {
-      text-align: center;
-    }
-
-    .mt-4 {
-      margin-top: 16px;
-    }
-
-    .small-label {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      display: block;
-      font-weight: 800;
-    }
-
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.5);
-      border-radius: 999px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.7);
-    }
-
-    input[type="file"] {
-      display: none;
-    }
+    .toggle-switch { position: relative; display: inline-block; width: 48px; height: 24px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; inset: 0; background-color: rgba(148, 163, 184, 0.3); transition: 0.3s; border-radius: 999px; }
+    .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: 0.3s; border-radius: 999px; }
+    input:checked + .toggle-slider { background-color: var(--accent); }
+    input:checked + .toggle-slider:before { transform: translateX(24px); }
   </style>
 </head>
 <body>
@@ -1123,7 +366,7 @@
           <span id="modalIcon"></span>
           <span id="modalTitle"></span>
         </div>
-        <button class="modal-close" id="modalClose">×</button>
+        <button class="modal-close" onclick="closeModal('suppModal')">×</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
@@ -1133,51 +376,140 @@
     <div class="modal">
       <div class="modal-header">
         <div class="modal-title">
-          <span>➕</span>
-          <span>Add Custom Supplement</span>
+          <span id="addSuppModalIcon">➕</span>
+          <span id="addSuppModalTitle">Add New Supplement</span>
         </div>
         <button class="modal-close" onclick="closeModal('addSuppModal')">×</button>
       </div>
       <div class="modal-body">
-        <form id="addSuppForm">
+        <form id="addSuppForm" onsubmit="handleAddSupplement(event)">
+          <input type="hidden" id="editSuppId" />
+          <div class="form-group">
+            <label class="form-label">Daily Goal (Optional)</label>
+            <input class="form-input" id="suppGoal" placeholder="e.g. 5000 IU daily, 100% adherence, Take with breakfast" />
+          </div>
           <div class="form-group">
             <label class="form-label">Supplement Name</label>
-            <input class="form-input" id="suppName" placeholder="e.g., Ashwagandha" required />
+            <input class="form-input" id="suppName" placeholder="e.g., Vitamin D3" required />
           </div>
+
           <div class="form-group">
-            <label class="form-label">Category</label>
-            <select class="form-input" id="suppCategory">
-              <option value="Vitamin">Vitamin</option>
-              <option value="Mineral">Mineral</option>
-              <option value="Performance">Performance</option>
-              <option value="Nootropic">Nootropic</option>
-              <option value="Adaptogen">Adaptogen</option>
+            <label class="form-label">Categories (Select Multiple)</label>
+            <div class="multi-select-container">
+              <div class="multi-select-display" id="categoryDisplay" onclick="toggleCategoryDropdown()">
+                <span style="color: var(--text-muted); font-size: 12px;" id="categoryPlaceholder">Click to select categories</span>
+              </div>
+              <div class="multi-select-dropdown" id="categoryDropdown">
+                <div class="multi-select-option">
+                  <input type="checkbox" id="cat-vitamin" value="Vitamin" onchange="updateCategorySelection()">
+                  <label for="cat-vitamin">Vitamin</label>
+                </div>
+                <div class="multi-select-option">
+                  <input type="checkbox" id="cat-mineral" value="Mineral" onchange="updateCategorySelection()">
+                  <label for="cat-mineral">Mineral</label>
+                </div>
+                <div class="multi-select-option">
+                  <input type="checkbox" id="cat-performance" value="Performance" onchange="updateCategorySelection()">
+                  <label for="cat-performance">Performance</label>
+                </div>
+                <div class="multi-select-option">
+                  <input type="checkbox" id="cat-nootropic" value="Nootropic" onchange="updateCategorySelection()">
+                  <label for="cat-nootropic">Nootropic</label>
+                </div>
+                <div class="multi-select-option">
+                  <input type="checkbox" id="cat-adaptogen" value="Adaptogen" onchange="updateCategorySelection()">
+                  <label for="cat-adaptogen">Adaptogen</label>
+                </div>
+                <div class="multi-select-option">
+                  <input type="checkbox" id="cat-amino" value="Amino Acid" onchange="updateCategorySelection()">
+                  <label for="cat-amino">Amino Acid</label>
+                </div>
+                <div class="multi-select-option">
+                  <input type="checkbox" id="cat-herb" value="Herbal" onchange="updateCategorySelection()">
+                  <label for="cat-herb">Herbal</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Timing</label>
+            <select class="form-input" id="suppTiming">
+              <option value="morning">🌅 Morning (6:00-9:00 AM)</option>
+              <option value="lunch">☀️ Afternoon (12:00-3:00 PM)</option>
+              <option value="evening">🌆 Evening (6:00-9:00 PM)</option>
+              <option value="bed">🌙 Before Bed (9:00-11:00 PM)</option>
             </select>
           </div>
+
           <div class="form-group">
             <label class="form-label">Frequency</label>
             <select class="form-input" id="suppFrequency">
               <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly (Monday)</option>
+              <option value="monthly">Monthly (1st of month)</option>
             </select>
           </div>
+
           <div class="form-group">
             <label class="form-label">Icon (Emoji)</label>
             <input class="form-input" id="suppIcon" placeholder="🌿" maxlength="2" />
           </div>
+
           <div class="form-group">
             <label class="form-label">Description</label>
             <textarea class="form-input" id="suppDesc" placeholder="What does this supplement do?"></textarea>
           </div>
+
           <div class="form-group">
             <label class="form-label">Recommended Dose</label>
-            <input class="form-input" id="suppDose" placeholder="e.g., 300mg daily" />
+            <input class="form-input" id="suppDose" placeholder="e.g., 2000-5000 IU daily" />
           </div>
-          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
-            <span>✓</span> Add Supplement
+
+          <div class="form-group">
+            <label class="form-label">Benefits (comma-separated)</label>
+            <textarea class="form-input" id="suppBenefits" placeholder="e.g., Boosts testosterone 20%, Enhances calcium absorption"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Synergies (comma-separated)</label>
+            <input class="form-input" id="suppSynergy" placeholder="e.g., K2, Magnesium" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Warnings (comma-separated)</label>
+            <textarea class="form-input" id="suppWarnings" placeholder="e.g., Take with fat, May cause nausea"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary ripple-container" id="submitSuppBtn" style="width: 100%; justify-content: center;">
+            <span class="btn-text">
+              <span>✓</span> <span id="addSuppBtnText">Add Supplement</span>
+            </span>
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="noteModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>📝</span>
+          <span>Add Note</span>
+        </div>
+        <button class="modal-close" onclick="closeModal('noteModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="noteSuppId" />
+        <input type="hidden" id="noteDate" />
+        <div class="form-group">
+          <label class="form-label">Note for <span id="noteSuppName"></span></label>
+          <textarea class="form-input" id="noteText" placeholder="e.g., Took with breakfast, felt great energy"></textarea>
+        </div>
+        <button class="btn-primary ripple-container" onclick="saveNote()" style="width: 100%; justify-content: center;">
+          <span>💾</span> Save Note
+        </button>
       </div>
     </div>
   </div>
@@ -1201,30 +533,29 @@
   </div>
 
   <div class="shell">
-    <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo"></div>
         <div class="brand-text">
           <div class="brand-title">Supplement Pro</div>
-          <div class="brand-subtitle">Ultimate · Offline</div>
+          <div class="brand-subtitle">Ultimate · v6.0</div>
         </div>
       </div>
 
       <div class="profile-section">
         <div class="profile-header">
           <div class="profile-pic-container">
-            <input type="file" id="profilePicInput" accept="image/*" />
+            <input type="file" id="profilePicInput" accept="image/*" onchange="handleProfilePicChange(event)" />
             <div id="profilePicDisplay" class="profile-pic-default" onclick="document.getElementById('profilePicInput').click()">
               👤
             </div>
           </div>
           <div class="profile-info">
             <div class="profile-selector">
-              <select id="profileSelect">
+              <select id="profileSelect" onchange="changeProfile(this.value)">
                 <option value="default">Default</option>
               </select>
-              <button class="btn-icon" onclick="addProfile()">+</button>
+              <button class="btn-icon ripple-container" onclick="addProfile()">+</button>
             </div>
           </div>
         </div>
@@ -1232,27 +563,27 @@
 
       <div class="sidebar-section-title">Navigation</div>
       <ul class="nav-list">
-        <li class="nav-item active" data-view="today" id="navToday">
+        <li class="nav-item active" data-view="today" onclick="switchView('today')">
           <span class="icon">📅</span>
           <span class="label">Today's Log</span>
         </li>
-        <li class="nav-item" data-view="goals" id="navGoals">
+        <li class="nav-item" data-view="goals" onclick="switchView('goals')">
           <span class="icon">🎯</span>
           <span class="label">Goal Stacks</span>
         </li>
-        <li class="nav-item" data-view="supplements" id="navSupplements">
+        <li class="nav-item" data-view="supplements" onclick="switchView('supplements')">
           <span class="icon">💊</span>
           <span class="label">Library</span>
         </li>
-        <li class="nav-item" data-view="dashboard" id="navDashboard">
+        <li class="nav-item" data-view="dashboard" onclick="switchView('dashboard')">
           <span class="icon">📊</span>
           <span class="label">Dashboard</span>
         </li>
-        <li class="nav-item" data-view="calendar" id="navCalendar">
+        <li class="nav-item" data-view="calendar" onclick="switchView('calendar')">
           <span class="icon">📆</span>
           <span class="label">Calendar</span>
         </li>
-        <li class="nav-item" data-view="settings" id="navSettings">
+        <li class="nav-item" data-view="settings" onclick="switchView('settings')">
           <span class="icon">⚙️</span>
           <span class="label">Settings</span>
         </li>
@@ -1262,33 +593,30 @@
         <div>Streak: <strong id="streakCount">0 days</strong></div>
         <div>Today: <strong id="todayAdherence">0%</strong></div>
         
-        <button class="btn-secondary" id="exportPDF" style="width: 100%; justify-content: center;">
+        <button class="btn-secondary ripple-container" onclick="exportPDF()" style="width: 100%; justify-content: center;">
           <span>📄</span> <span>Export PDF</span>
         </button>
 
-        <button class="btn-secondary" id="emailPDF" style="width: 100%; justify-content: center;">
+        <button class="btn-secondary ripple-container" onclick="emailPDF()" style="width: 100%; justify-content: center;">
           <span>📧</span> <span>Email Report</span>
         </button>
       </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content">
-      <!-- Today View -->
       <div class="view-container" id="todayView">
         <div class="content-header">
           <div>
             <div class="content-title">Today's Log</div>
-            <div class="card-subtitle">Track your supplement routine</div>
+            <div class="card-subtitle">Track your daily routine</div>
           </div>
-          <div style="display: flex; gap: 10px; align-items: center;">
-            <button class="btn-secondary" onclick="checkAllToday()">
-              <span>✓</span> Check All
-            </button>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button class="btn-secondary ripple-container" onclick="changeViewDate(-1)">◀ Prev</button>
             <div class="chip">
               <span class="chip-dot"></span>
               <span id="todayDate"></span>
             </div>
+            <button class="btn-secondary ripple-container" onclick="changeViewDate(1)">Next ▶</button>
           </div>
         </div>
 
@@ -1299,27 +627,45 @@
                 <span class="icon-animated">📋</span>
                 <span>Daily Routine</span>
               </div>
-              <div class="card-subtitle">Click supplements to mark taken/missed</div>
+              <div class="card-subtitle">Click supplements to mark taken/missed, add notes</div>
             </div>
-            <button class="btn-secondary" onclick="resetToday()">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <div class="timeline-view-toggle">
+                <button class="timeline-view-btn active" data-layout="list" onclick="changeLayout('list')">List</button>
+                <button class="timeline-view-btn" data-layout="grid" onclick="changeLayout('grid')">Grid</button>
+                <button class="timeline-view-btn" data-layout="compact" onclick="changeLayout('compact')">Compact</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="category-filter" style="margin-bottom: 16px;">
+            <button class="category-btn ripple-container active" data-timing-filter="all" onclick="filterTodayByTiming('all')">All</button>
+            <button class="category-btn ripple-container" data-timing-filter="morning" onclick="filterTodayByTiming('morning')">🌅 Morning</button>
+            <button class="category-btn ripple-container" data-timing-filter="lunch" onclick="filterTodayByTiming('lunch')">☀️ Afternoon</button>
+            <button class="category-btn ripple-container" data-timing-filter="evening" onclick="filterTodayByTiming('evening')">🌆 Evening</button>
+            <button class="category-btn ripple-container" data-timing-filter="bed" onclick="filterTodayByTiming('bed')">🌙 Bed</button>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+            <button class="btn-secondary ripple-container" onclick="checkAllToday()">
+              <span>✓</span> Check All
+            </button>
+            <button class="btn-secondary ripple-container" onclick="resetToday()">
               <span>🔄</span> Reset
             </button>
           </div>
 
-          <div id="timelineContainer">
-            <!-- Generated by JS -->
-          </div>
+          <div id="timelineContainer"></div>
         </div>
       </div>
 
-      <!-- Goals View -->
       <div class="view-container hidden" id="goalsView">
         <div class="content-header">
           <div>
             <div class="content-title">Goal Stacks</div>
             <div class="card-subtitle">Pre-built combinations</div>
           </div>
-          <button class="btn-secondary" onclick="clearAllStacks()">
+          <button class="btn-secondary ripple-container" onclick="clearAllStacks()">
             <span>🗑️</span> Clear
           </button>
         </div>
@@ -1334,9 +680,7 @@
             </div>
           </div>
 
-          <div id="goalGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;">
-            <!-- Generated by JS -->
-          </div>
+          <div id="goalGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;"></div>
         </div>
 
         <div class="card">
@@ -1344,25 +688,24 @@
             <div>
               <div class="card-title">
                 <span class="icon-animated">📦</span>
-                <span>Active Stacks</span>
+                <span>Tracked Supplements</span>
                 <span style="font-size: 15px; font-weight: 400; color: var(--text-muted);" id="stackCount">(0)</span>
               </div>
-              <div class="card-subtitle">Drag to reorder, click to customize</div>
+              <div class="card-subtitle">Edit or remove supplements from tracking</div>
             </div>
           </div>
           <div id="activeStacks"></div>
         </div>
       </div>
 
-      <!-- Supplements View -->
       <div class="view-container hidden" id="supplementsView">
         <div class="content-header">
           <div>
             <div class="content-title">Library</div>
-            <div class="card-subtitle">Browse supplements by category</div>
+            <div class="card-subtitle">Browse and manage supplements</div>
           </div>
-          <button class="btn-primary" onclick="openModal('addSuppModal')">
-            <span>➕</span> Add
+          <button class="btn-primary ripple-container" onclick="openAddModal()">
+            <span>➕</span> Add New Supplement
           </button>
         </div>
 
@@ -1371,44 +714,48 @@
             <div>
               <div class="card-title">
                 <span>🔍</span>
-                <span>Filter by Category</span>
+                <span>Filter by Category & Timing</span>
               </div>
             </div>
           </div>
 
           <div class="category-filter">
-            <button class="category-btn active" data-category="all">All</button>
-            <button class="category-btn" data-category="Vitamin">Vitamins</button>
-            <button class="category-btn" data-category="Mineral">Minerals</button>
-            <button class="category-btn" data-category="Performance">Performance</button>
-            <button class="category-btn" data-category="Nootropic">Nootropics</button>
-            <button class="category-btn" data-category="Adaptogen">Adaptogens</button>
+            <button class="category-btn ripple-container active" data-category="all" onclick="filterByCategory('all')">All</button>
+            <button class="category-btn ripple-container" data-category="Vitamin" onclick="filterByCategory('Vitamin')">Vitamins</button>
+            <button class="category-btn ripple-container" data-category="Mineral" onclick="filterByCategory('Mineral')">Minerals</button>
+            <button class="category-btn ripple-container" data-category="Performance" onclick="filterByCategory('Performance')">Performance</button>
+            <button class="category-btn ripple-container" data-category="Nootropic" onclick="filterByCategory('Nootropic')">Nootropics</button>
+            <button class="category-btn ripple-container" data-category="Adaptogen" onclick="filterByCategory('Adaptogen')">Adaptogens</button>
+            <button class="category-btn ripple-container" data-category="Amino Acid" onclick="filterByCategory('Amino Acid')">Amino</button>
+            <button class="category-btn ripple-container" data-category="Herbal" onclick="filterByCategory('Herbal')">Herbal</button>
           </div>
 
-          <div id="supplementsList">
-            <!-- Generated by JS -->
+          <div class="category-filter" style="border-top: 1px dashed rgba(148,163,184,0.3); padding-top: 12px;">
+            <button class="category-btn ripple-container active" data-timing="all-timing" onclick="filterByTiming('all-timing')">All Times</button>
+            <button class="category-btn ripple-container" data-timing="morning" onclick="filterByTiming('morning')">🌅 Morning</button>
+            <button class="category-btn ripple-container" data-timing="lunch" onclick="filterByTiming('lunch')">☀️ Afternoon</button>
+            <button class="category-btn ripple-container" data-timing="evening" onclick="filterByTiming('evening')">🌆 Evening</button>
+            <button class="category-btn ripple-container" data-timing="bed" onclick="filterByTiming('bed')">🌙 Bed</button>
           </div>
+
+          <div id="supplementsList"></div>
         </div>
       </div>
 
-      <!-- Dashboard View -->
       <div class="view-container hidden" id="dashboardView">
         <div class="content-header">
           <div>
             <div class="content-title">Dashboard</div>
             <div class="card-subtitle">Per-supplement tracking</div>
           </div>
-          <button class="btn-secondary" onclick="exportCSV()">
+          <button class="btn-secondary ripple-container" onclick="exportCSV()">
             <span>📊</span> CSV
           </button>
         </div>
 
-        <div id="dashboardCharts">
-          <!-- Generated by JS -->
-        </div>
+        <div id="dashboardCharts"></div>
       </div>
 
-      <!-- Calendar View -->
       <div class="view-container hidden" id="calendarView">
         <div class="content-header">
           <div>
@@ -1416,20 +763,17 @@
             <div class="card-subtitle" id="calendarMonth"></div>
           </div>
           <div style="display: flex; gap: 10px;">
-            <button class="btn-secondary" onclick="changeMonth(-1)">◀</button>
-            <button class="btn-secondary" onclick="goToToday()">Today</button>
-            <button class="btn-secondary" onclick="changeMonth(1)">▶</button>
+            <button class="btn-secondary ripple-container" onclick="changeMonth(-1)">◀</button>
+            <button class="btn-secondary ripple-container" onclick="goToToday()">Today</button>
+            <button class="btn-secondary ripple-container" onclick="changeMonth(1)">▶</button>
           </div>
         </div>
 
         <div class="card">
-          <div class="calendar-grid" id="calendarGrid">
-            <!-- Generated by JS -->
-          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
         </div>
       </div>
 
-      <!-- Settings View -->
       <div class="view-container hidden" id="settingsView">
         <div class="content-header">
           <div>
@@ -1447,18 +791,18 @@
             <div class="card-subtitle">Choose your accent color</div>
             
             <div class="theme-color-grid">
-              <div class="theme-color active" data-hue="142" style="background: hsl(142, 65%, 55%);"></div>
-              <div class="theme-color" data-hue="210" style="background: hsl(210, 70%, 55%);"></div>
-              <div class="theme-color" data-hue="280" style="background: hsl(280, 65%, 60%);"></div>
-              <div class="theme-color" data-hue="20" style="background: hsl(20, 75%, 58%);"></div>
-              <div class="theme-color" data-hue="340" style="background: hsl(340, 70%, 60%);"></div>
-              <div class="theme-color" data-hue="50" style="background: hsl(50, 80%, 55%);"></div>
-              <div class="theme-color" data-hue="180" style="background: hsl(180, 70%, 50%);"></div>
-              <div class="theme-color" data-hue="300" style="background: hsl(300, 65%, 58%);"></div>
+              <div class="theme-color active" data-hue="142" style="background: hsl(142, 65%, 55%);" onclick="changeThemeColor(142)"></div>
+              <div class="theme-color" data-hue="210" style="background: hsl(210, 70%, 55%);" onclick="changeThemeColor(210)"></div>
+              <div class="theme-color" data-hue="280" style="background: hsl(280, 65%, 60%);" onclick="changeThemeColor(280)"></div>
+              <div class="theme-color" data-hue="20" style="background: hsl(20, 75%, 58%);" onclick="changeThemeColor(20)"></div>
+              <div class="theme-color" data-hue="340" style="background: hsl(340, 70%, 60%);" onclick="changeThemeColor(340)"></div>
+              <div class="theme-color" data-hue="50" style="background: hsl(50, 80%, 55%);" onclick="changeThemeColor(50)"></div>
+              <div class="theme-color" data-hue="180" style="background: hsl(180, 70%, 50%);" onclick="changeThemeColor(180)"></div>
+              <div class="theme-color" data-hue="300" style="background: hsl(300, 65%, 58%);" onclick="changeThemeColor(300)"></div>
             </div>
 
             <div class="mt-4">
-              <button class="btn-secondary" id="toggleDarkMode" style="width: 100%; justify-content: center;">
+              <button class="btn-secondary ripple-container" id="toggleDarkMode" onclick="toggleTheme()" style="width: 100%; justify-content: center;">
                 <span id="darkModeIcon">🌙</span>
                 <span id="darkModeLabel">Dark Mode</span>
               </button>
@@ -1474,12 +818,28 @@
             
             <div class="slider-container">
               <label class="form-label">Transparency: <span id="opacityValue">50</span>%</label>
-              <input type="range" class="slider" id="opacitySlider" min="0" max="100" value="50" />
+              <input type="range" class="slider" id="opacitySlider" min="0" max="100" value="50" oninput="changeGlassOpacity(this.value)" />
             </div>
 
             <div class="slider-container">
               <label class="form-label">Blur Strength: <span id="blurValue">22</span>px</label>
-              <input type="range" class="slider" id="blurSlider" min="5" max="40" value="22" />
+              <input type="range" class="slider" id="blurSlider" min="5" max="40" value="22" oninput="changeGlassBlur(this.value)" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>🖱️</span>
+              <span>Hover Details</span>
+            </div>
+            <div class="card-subtitle">Toggle hover information popups</div>
+            
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px;">
+              <span style="font-size: 13px; font-weight: 600;">Show hover details</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="hoverDetailsToggle" onchange="toggleHoverDetails(this.checked)" checked>
+                <span class="toggle-slider"></span>
+              </label>
             </div>
           </div>
 
@@ -1495,12 +855,12 @@
               <input class="form-input" id="profileNameInput" placeholder="Enter name" />
             </div>
 
-            <button class="btn-primary" onclick="saveProfileName()" style="width: 100%; justify-content: center;">
+            <button class="btn-primary ripple-container" onclick="saveProfileName()" style="width: 100%; justify-content: center;">
               <span>💾</span> Save Profile Name
             </button>
 
             <div class="mt-4">
-              <button class="btn-secondary" onclick="deleteProfile()" style="width: 100%; justify-content: center; background: rgba(251, 113, 133, 0.2); border-color: var(--danger); color: #fecaca;">
+              <button class="btn-secondary ripple-container" onclick="deleteProfile()" style="width: 100%; justify-content: center; background: rgba(251, 113, 133, 0.2); border-color: var(--danger); color: #fecaca;">
                 <span>🗑️</span> Delete Profile
               </button>
             </div>
@@ -1513,11 +873,11 @@
             </div>
             <div class="card-subtitle">Backup your data</div>
             
-            <button class="btn-secondary" onclick="exportAllData()" style="width: 100%; justify-content: center; margin-bottom: 10px;">
+            <button class="btn-secondary ripple-container" onclick="exportAllData()" style="width: 100%; justify-content: center; margin-bottom: 10px;">
               <span>💾</span> Export All Data (JSON)
             </button>
 
-            <button class="btn-secondary" onclick="document.getElementById('importFile').click()" style="width: 100%; justify-content: center;">
+            <button class="btn-secondary ripple-container" onclick="document.getElementById('importFile').click()" style="width: 100%; justify-content: center;">
               <span>📥</span> Import Data
             </button>
             <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)" />
@@ -1528,24 +888,18 @@
   </div>
 
   <script>
-    // ==================== COMPREHENSIVE SUPPLEMENT DATABASE ====================
-    
+    // ==================== SUPPLEMENT DATABASE ====================
     const SUPPLEMENTS = [
-      { id: "d3", name: "Vitamin D3", category: "Vitamin", icon: "☀️", frequency: "daily", description: "Bone health & testosterone", benefits: ["Boosts testosterone 20%", "Enhances calcium absorption"], timing: "Morning with food", dose: "2000-5000 IU", synergy: ["K2"], warnings: ["Take with fat"] },
-      { id: "k2", name: "Vitamin K2", category: "Vitamin", icon: "🦴", frequency: "daily", description: "Directs calcium to bones", benefits: ["Prevents arterial calcification"], timing: "Morning with D3", dose: "100-200 mcg", synergy: ["D3"], warnings: ["MK-7 form preferred"] },
-      { id: "omega3", name: "Omega-3", category: "Performance", icon: "🐟", frequency: "daily", description: "Brain & inflammation", benefits: ["Reduces inflammation", "Improves cognition"], timing: "With meals", dose: "1-3g EPA+DHA", synergy: ["Vitamin E"], warnings: ["Can thin blood"] },
-      { id: "creatine", name: "Creatine", category: "Performance", icon: "🏋️", frequency: "daily", description: "Strength & power", benefits: ["Increases ATP", "5-15% strength gain"], timing: "Anytime", dose: "5g daily", synergy: ["Carbs"], warnings: ["Water retention"] },
-      { id: "magnesium", name: "Magnesium", category: "Mineral", icon: "🌙", frequency: "daily", description: "Sleep & relaxation", benefits: ["Improves sleep quality", "Reduces cramps"], timing: "Evening", dose: "200-400mg", synergy: ["Zinc", "D3"], warnings: ["Glycinate best for sleep"] },
-      { id: "zinc", name: "Zinc", category: "Mineral", icon: "⚙️", frequency: "daily", description: "Testosterone & immunity", benefits: ["Supports testosterone", "Boosts immune function"], timing: "Evening with food", dose: "15-30mg", synergy: ["Magnesium"], warnings: ["Can cause nausea on empty stomach"] },
-      { id: "vitc", name: "Vitamin C", category: "Vitamin", icon: "🍊", frequency: "daily", description: "Immune support & antioxidant", benefits: ["Boosts immunity", "Collagen synthesis"], timing: "Morning & evening", dose: "500-1000mg", synergy: ["Bioflavonoids"], warnings: ["Excess causes digestive upset"] },
-      { id: "vitb12", name: "Vitamin B12", category: "Vitamin", icon: "⚡", frequency: "daily", description: "Energy & nerve function", benefits: ["Supports energy production", "Red blood cell formation"], timing: "Morning", dose: "1000-2500 mcg", synergy: ["B-Complex"], warnings: ["Deficiency common in vegans"] },
-      { id: "calcium", name: "Calcium", category: "Mineral", icon: "🦷", frequency: "daily", description: "Bone & teeth health", benefits: ["Builds strong bones", "Muscle contraction"], timing: "With meals", dose: "1000-1200mg", synergy: ["D3", "K2", "Magnesium"], warnings: ["Don't exceed 2500mg daily"] },
-      { id: "iron", name: "Iron", category: "Mineral", icon: "🩸", frequency: "daily", description: "Oxygen transport & energy", benefits: ["Prevents anemia", "Supports oxygen delivery"], timing: "Morning on empty stomach", dose: "8-18mg", synergy: ["Vitamin C"], warnings: ["Can cause constipation"] },
-      { id: "ashwagandha", name: "Ashwagandha", category: "Adaptogen", icon: "🌿", frequency: "daily", description: "Stress reduction & hormones", benefits: ["Lowers cortisol 30%", "Improves sleep"], timing: "Evening", dose: "300-600mg", synergy: ["Magnesium"], warnings: ["May interact with thyroid meds"] },
-      { id: "rhodiola", name: "Rhodiola Rosea", category: "Adaptogen", icon: "🌸", frequency: "daily", description: "Energy & endurance", benefits: ["Reduces fatigue", "Enhances mental performance"], timing: "Morning", dose: "200-600mg", synergy: ["B-vitamins"], warnings: ["May cause jitteriness in sensitive individuals"] },
-      { id: "coq10", name: "CoQ10", category: "Performance", icon: "❤️", frequency: "daily", description: "Heart health & energy", benefits: ["Supports mitochondrial function", "Cardiovascular health"], timing: "With fatty meal", dose: "100-200mg", synergy: ["Omega-3"], warnings: ["May interact with blood thinners"] },
-      { id: "curcumin", name: "Curcumin", category: "Nootropic", icon: "🟡", frequency: "daily", description: "Anti-inflammatory powerhouse", benefits: ["Reduces inflammation", "Joint pain relief"], timing: "With meals", dose: "500-1000mg", synergy: ["Black pepper extract"], warnings: ["May thin blood at high doses"] },
-      { id: "probiotics", name: "Probiotics", category: "Performance", icon: "🦠", frequency: "daily", description: "Gut health & immunity", benefits: ["Improves digestion", "Boosts immune system"], timing: "Morning on empty stomach", dose: "10-50 billion CFU", synergy: ["Prebiotics"], warnings: ["Keep refrigerated"] }
+      { id: "d3", name: "Vitamin D3", categories: ["Vitamin"], icon: "☀️", frequency: "daily", timing: "morning", description: "Bone health & testosterone support", benefits: ["Boosts testosterone 20-25%", "Enhances calcium absorption", "Supports immune system"], dose: "2000-5000 IU daily", synergy: ["K2", "Magnesium"], warnings: ["Take with fat for absorption", "May interact with some medications"] },
+      { id: "k2", name: "Vitamin K2", categories: ["Vitamin"], icon: "🦴", frequency: "daily", timing: "morning", description: "Directs calcium to bones", benefits: ["Prevents arterial calcification", "Works synergistically with D3"], dose: "100-200 mcg MK-7", synergy: ["D3", "Calcium"], warnings: ["MK-7 form preferred", "Consult doctor if on blood thinners"] },
+      { id: "omega3", name: "Omega-3 EPA/DHA", categories: ["Performance", "Vitamin"], icon: "🐟", frequency: "daily", timing: "lunch", description: "Brain & cardiovascular health", benefits: ["Reduces inflammation", "Improves cognition", "Supports heart health"], dose: "1-3g EPA+DHA daily", synergy: ["Vitamin E"], warnings: ["Can thin blood at high doses", "Choose quality tested brands"] },
+      { id: "creatine", name: "Creatine Monohydrate", categories: ["Performance", "Amino Acid"], icon: "🏋️", frequency: "daily", timing: "morning", description: "Strength & power enhancement", benefits: ["Increases ATP production", "5-15% strength gains", "Improves high-intensity performance"], dose: "5g daily", synergy: ["Carbohydrates"], warnings: ["Causes water retention", "Load phase optional"] },
+      { id: "magnesium", name: "Magnesium Glycinate", categories: ["Mineral"], icon: "🌙", frequency: "daily", timing: "bed", description: "Sleep quality & muscle relaxation", benefits: ["Improves sleep quality", "Reduces muscle cramps", "Supports 300+ enzymatic reactions"], dose: "200-400mg elemental", synergy: ["Zinc", "D3", "B6"], warnings: ["Glycinate form best for sleep", "Can cause digestive upset if too high"] },
+      { id: "zinc", name: "Zinc Picolinate", categories: ["Mineral"], icon: "⚙️", frequency: "daily", timing: "bed", description: "Testosterone & immunity", benefits: ["Supports testosterone production", "Boosts immune function", "Essential for wound healing"], dose: "15-30mg", synergy: ["Magnesium", "B6"], warnings: ["Take with food to avoid nausea", "Don't exceed 40mg daily", "Depletes copper over time"] },
+      { id: "vitc", name: "Vitamin C", categories: ["Vitamin"], icon: "🍊", frequency: "daily", timing: "morning", description: "Immune support & antioxidant", benefits: ["Boosts immunity", "Collagen synthesis", "Powerful antioxidant"], dose: "500-2000mg daily", synergy: ["Bioflavonoids", "Iron"], warnings: ["Excess may cause digestive upset", "Take in divided doses"] },
+      { id: "vitb12", name: "Vitamin B12", categories: ["Vitamin"], icon: "⚡", frequency: "daily", timing: "morning", description: "Energy & nerve function", benefits: ["Supports energy production", "Red blood cell formation", "Neurological health"], dose: "1000-2500 mcg", synergy: ["B-Complex", "Folate"], warnings: ["Deficiency common in vegans", "Methylcobalamin form preferred"] },
+      { id: "ashwagandha", name: "Ashwagandha KSM-66", categories: ["Adaptogen", "Herbal"], icon: "🌿", frequency: "daily", timing: "bed", description: "Stress reduction & hormone balance", benefits: ["Lowers cortisol 27-30%", "Improves sleep quality", "Supports testosterone"], dose: "300-600mg extract", synergy: ["Magnesium", "L-Theanine"], warnings: ["May interact with thyroid meds", "Avoid in pregnancy", "Can lower blood pressure"] },
+      { id: "l-theanine", name: "L-Theanine", categories: ["Nootropic", "Amino Acid"], icon: "🍵", frequency: "daily", timing: "morning", description: "Calm focus & anxiety reduction", benefits: ["Promotes relaxation without sedation", "Reduces anxiety", "Improves focus with caffeine"], dose: "100-200mg", synergy: ["Caffeine", "Magnesium"], warnings: ["Generally very safe", "Rare allergic reactions"] }
     ];
 
     const TIME_SLOTS = [
@@ -1556,15 +910,14 @@
     ];
 
     const GOAL_STACKS = {
-      muscle: { name: "Muscle Gain", description: "Testosterone & strength", stacks: [{ id: "m1", name: "T-Boost", slot: "morning", items: ["d3", "k2", "zinc"], notes: "D3+K2 boost testosterone" }] },
+      muscle: { name: "Muscle Gain", description: "Testosterone & strength", stacks: [{ id: "m1", name: "T-Boost", slot: "morning", items: ["d3", "k2", "zinc", "creatine"], notes: "D3+K2+Zinc boost testosterone" }] },
       sleep: { name: "Sleep Recovery", description: "Deep sleep", stacks: [{ id: "s1", name: "Deep Sleep", slot: "bed", items: ["magnesium", "zinc", "ashwagandha"], notes: "ZMA + adaptogen for quality sleep" }] },
-      focus: { name: "Cognitive", description: "Memory & clarity", stacks: [{ id: "f1", name: "Brain Fuel", slot: "morning", items: ["omega3", "vitb12", "curcumin"], notes: "DHA + B12 for mental performance" }] },
+      focus: { name: "Cognitive", description: "Memory & clarity", stacks: [{ id: "f1", name: "Brain Fuel", slot: "morning", items: ["omega3", "vitb12", "l-theanine"], notes: "DHA + B12 + L-Theanine for focus" }] },
       health: { name: "General Health", description: "Daily foundation", stacks: [{ id: "h1", name: "Essentials", slot: "morning", items: ["d3", "k2", "omega3", "vitc"], notes: "Core vitamins for wellness" }] }
     };
 
     // ==================== STATE ====================
-    
-    const STORAGE_KEY = "supplement_ultimate_v3";
+    const STORAGE_KEY = "supplement_ultimate_v6_fixed";
     
     let state = {
       theme: "dark",
@@ -1572,12 +925,19 @@
       glassOpacity: 0.5,
       glassBlur: 22,
       categoryFilter: "all",
-      profiles: { default: { name: "Default", pic: null, stacks: [], logs: {}, userSupplements: [] } },
+      timingFilter: "all-timing",
+      todayTimingFilter: "all",
+      todayLayout: "list",
+      currentViewDate: new Date().toISOString().split("T")[0],
+      profiles: { default: { name: "Default", pic: null, stacks: [], logs: {}, userSupplements: [], notes: {} } },
       activeProfile: "default",
       customSupplements: [],
       calendarMonth: new Date().getMonth(),
-      calendarYear: new Date().getFullYear()
+      calendarYear: new Date().getFullYear(),
+      hoverDetailsEnabled: true
     };
+
+    let hoverTimeout = null;
 
     function loadState() {
       try {
@@ -1606,7 +966,6 @@
     }
 
     // ==================== UTILITIES ====================
-    
     function getToday() {
       return new Date().toISOString().split("T")[0];
     }
@@ -1637,8 +996,8 @@
       const dayOfMonth = d.getDate();
       const dayOfWeek = d.getDay();
 
-      if (supp.frequency === "weekly" && dayOfWeek === 1) return true; // Monday
-      if (supp.frequency === "monthly" && dayOfMonth === 1) return true; // 1st of month
+      if (supp.frequency === "weekly" && dayOfWeek === 1) return true;
+      if (supp.frequency === "monthly" && dayOfMonth === 1) return true;
 
       return false;
     }
@@ -1667,8 +1026,136 @@
       }, 5000);
     }
 
+    // ==================== RIPPLE ====================
+    function createRipple(event) {
+      const button = event.currentTarget;
+      if (!button.classList.contains('ripple-container')) return;
+      
+      const circle = document.createElement("span");
+      const diameter = Math.max(button.clientWidth, button.clientHeight);
+      const radius = diameter / 2;
+      
+      const rect = button.getBoundingClientRect();
+      circle.style.width = circle.style.height = `${diameter}px`;
+      circle.style.left = `${event.clientX - rect.left - radius}px`;
+      circle.style.top = `${event.clientY - rect.top - radius}px`;
+      circle.classList.add("ripple");
+      
+      const ripple = button.getElementsByClassName("ripple")[0];
+      if (ripple) ripple.remove();
+      
+      button.appendChild(circle);
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".ripple-container")) {
+        createRipple(e);
+      }
+    });
+
+    // ==================== MULTI-SELECT ====================
+    function toggleCategoryDropdown() {
+      const dropdown = document.getElementById("categoryDropdown");
+      const display = document.getElementById("categoryDisplay");
+      dropdown.classList.toggle("open");
+      display.classList.toggle("open");
+    }
+
+    function updateCategorySelection() {
+      const checkboxes = document.querySelectorAll('#categoryDropdown input[type="checkbox"]');
+      const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+      
+      const display = document.getElementById("categoryDisplay");
+      const placeholder = document.getElementById("categoryPlaceholder");
+      
+      if (selected.length === 0) {
+        placeholder.style.display = "inline";
+        display.querySelectorAll(".multi-select-tag").forEach(tag => tag.remove());
+      } else {
+        placeholder.style.display = "none";
+        display.querySelectorAll(".multi-select-tag").forEach(tag => tag.remove());
+        
+        selected.forEach(cat => {
+          const tag = document.createElement("span");
+          tag.className = "multi-select-tag";
+          tag.innerHTML = `${cat} <span class="remove" onclick="event.stopPropagation(); removeCategory('${cat}')">×</span>`;
+          display.appendChild(tag);
+        });
+      }
+    }
+
+    function removeCategory(category) {
+      const checkbox = document.querySelector(`#categoryDropdown input[value="${category}"]`);
+      if (checkbox) {
+        checkbox.checked = false;
+        updateCategorySelection();
+      }
+    }
+
+    function getSelectedCategories() {
+      const checkboxes = document.querySelectorAll('#categoryDropdown input[type="checkbox"]');
+      return Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+    }
+
+    document.addEventListener("click", (e) => {
+      const container = document.querySelector(".multi-select-container");
+      if (container && !container.contains(e.target)) {
+        document.getElementById("categoryDropdown").classList.remove("open");
+        document.getElementById("categoryDisplay").classList.remove("open");
+      }
+    });
+
+    // ==================== HOVER DETAILS ====================
+    function toggleHoverDetails(enabled) {
+      state.hoverDetailsEnabled = enabled;
+      saveState();
+      showToast(enabled ? "✅ Enabled" : "🚫 Disabled", `Hover details ${enabled ? "enabled" : "disabled"}`);
+    }
+
+    function showHoverDetail(suppId, element) {
+      if (!state.hoverDetailsEnabled) return;
+      
+      clearTimeout(hoverTimeout);
+      
+      const supp = getAllSupplements().find(s => s.id === suppId);
+      if (!supp) return;
+      
+      let popup = element.querySelector('.hover-detail');
+      if (!popup) {
+        popup = document.createElement('div');
+        popup.className = 'hover-detail';
+        element.style.position = 'relative';
+        element.appendChild(popup);
+      }
+      
+      const timingSlot = TIME_SLOTS.find(t => t.id === supp.timing);
+      popup.innerHTML = `
+        <div class="hover-detail-title">${supp.icon} ${supp.name}</div>
+        <div class="hover-detail-text">${supp.description}</div>
+        <div style="margin-bottom: 8px;">
+          <span class="hover-detail-badge">💊 ${supp.dose}</span>
+          <span class="hover-detail-badge">⏰ ${timingSlot ? timingSlot.label : supp.timing}</span>
+          <span class="hover-detail-badge">📅 ${supp.frequency}</span>
+        </div>
+        ${supp.categories ? `<div>${supp.categories.map(c => `<span class="hover-detail-badge">${c}</span>`).join(' ')}</div>` : ''}
+      `;
+      
+      setTimeout(() => popup.classList.add('show'), 10);
+    }
+
+    function hideHoverDetail(element) {
+      if (!state.hoverDetailsEnabled) return;
+      
+      hoverTimeout = setTimeout(() => {
+        const popup = element.querySelector('.hover-detail');
+        if (popup) {
+          popup.classList.remove('show');
+          setTimeout(() => popup.remove(), 200);
+        }
+      }, 150);
+    }
+
     // ==================== THEME ====================
-    
     function initTheme() {
       document.documentElement.setAttribute("data-theme", state.theme);
       document.documentElement.style.setProperty("--primary-hue", state.primaryHue);
@@ -1722,12 +1209,11 @@
     }
 
     // ==================== PROFILE ====================
-    
     function addProfile() {
       const name = prompt("Enter profile name:");
       if (!name) return;
       const id = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-      state.profiles[id] = { name, pic: null, stacks: [], logs: {}, userSupplements: [] };
+      state.profiles[id] = { name, pic: null, stacks: [], logs: {}, userSupplements: [], notes: {} };
       state.activeProfile = id;
       saveState();
       renderProfileSelector();
@@ -1760,11 +1246,26 @@
       container.className = "";
       
       if (profile.pic) {
-        container.innerHTML = `<img src="${profile.pic}" class="profile-pic" />`;
+        container.innerHTML = `<img src="${profile.pic}" class="profile-pic" onclick="document.getElementById('profilePicInput').click()" />`;
       } else {
         container.className = "profile-pic-default";
         container.textContent = "👤";
+        container.onclick = () => document.getElementById('profilePicInput').click();
       }
+    }
+
+    function handleProfilePicChange(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const profile = getProfile();
+        profile.pic = evt.target.result;
+        updateProfile(profile);
+        renderProfilePic();
+        showToast("✅ Profile Pic Updated", "Image saved");
+      };
+      reader.readAsDataURL(file);
     }
 
     function saveProfileName() {
@@ -1794,7 +1295,6 @@
     }
 
     // ==================== NAVIGATION ====================
-    
     function switchView(viewId) {
       document.querySelectorAll(".view-container").forEach(v => v.classList.add("hidden"));
       document.getElementById(viewId + "View").classList.remove("hidden");
@@ -1812,21 +1312,56 @@
     }
 
     // ==================== TODAY VIEW ====================
-    
+    function changeViewDate(delta) {
+      const current = new Date(state.currentViewDate);
+      current.setDate(current.getDate() + delta);
+      state.currentViewDate = current.toISOString().split("T")[0];
+      saveState();
+      renderToday();
+    }
+
+    function changeLayout(layout) {
+      state.todayLayout = layout;
+      document.querySelectorAll('[data-layout]').forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.layout === layout);
+      });
+      saveState();
+      renderToday();
+    }
+
+    function filterTodayByTiming(timing) {
+      state.todayTimingFilter = timing;
+      document.querySelectorAll('[data-timing-filter]').forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.timingFilter === timing);
+      });
+      saveState();
+      renderToday();
+    }
+
     function renderToday() {
       const container = document.getElementById("timelineContainer");
       const profile = getProfile();
-      const today = getToday();
-      const todayLog = profile.logs[today] || {};
+      const viewDate = state.currentViewDate;
+      const todayLog = profile.logs[viewDate] || {};
+      const notes = profile.notes || {};
       
-      document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const dateObj = new Date(viewDate);
+      document.getElementById("todayDate").textContent = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
       container.innerHTML = "";
 
       const userSupps = getUserSupplements();
       if (userSupps.length === 0) {
-        container.innerHTML = `<div class="text-center" style="padding: 50px; color: var(--text-muted);"><div style="font-size: 64px; margin-bottom: 16px;" class="icon-pulse">🎯</div><div style="font-size: 16px;">No supplements added</div><div style="font-size: 13px; margin-top: 6px;">Go to Library to add supplements</div></div>`;
+        container.innerHTML = `<div class="text-center" style="padding: 50px; color: var(--text-muted);"><div style="font-size: 64px; margin-bottom: 16px;" class="icon-pulse">🎯</div><div style="font-size: 16px;">No supplements tracked</div><div style="font-size: 13px; margin-top: 6px;">Go to Goal Stacks or Library to track supplements</div></div>`;
         return;
+      }
+
+      if (state.todayLayout === "grid") {
+        container.className = "supplements-grid";
+      } else if (state.todayLayout === "compact") {
+        container.className = "supplements-compact";
+      } else {
+        container.className = "";
       }
 
       const slotMap = {};
@@ -1834,63 +1369,127 @@
 
       userSupps.forEach(suppId => {
         const supp = getAllSupplements().find(s => s.id === suppId);
-        if (supp && shouldShowSupplement(suppId, today)) {
-          const slot = supp.timing?.includes("Morning") || supp.timing?.includes("morning") ? "morning" :
-                       supp.timing?.includes("Evening") || supp.timing?.includes("evening") ? "evening" :
-                       supp.timing?.includes("Bed") || supp.timing?.includes("bed") ? "bed" : "lunch";
-          slotMap[slot].push(supp);
+        if (supp && shouldShowSupplement(suppId, viewDate)) {
+          if (state.todayTimingFilter === "all" || supp.timing === state.todayTimingFilter) {
+            slotMap[supp.timing].push(supp);
+          }
         }
       });
 
+      let cascadeDelay = 0;
       TIME_SLOTS.forEach(slot => {
         const supps = slotMap[slot.id];
         if (supps.length === 0) return;
 
-        const taken = supps.filter(s => todayLog[s.id] === true).length;
-        const slotDiv = document.createElement("div");
-        slotDiv.className = "timeline-slot";
-        slotDiv.innerHTML = `
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 24px;">${slot.emoji}</span>
-              <div>
-                <div style="font-size: 15px; font-weight: 800;">${slot.label}</div>
-                <div style="font-size: 10px; color: var(--text-muted);">${slot.time}</div>
-              </div>
-            </div>
-            <div style="font-size: 10px; padding: 4px 11px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: #bbf7d0; font-weight: 700;">
-              ${taken}/${supps.length}
-            </div>
-          </div>
-          <div id="slot_${slot.id}"></div>
-        `;
-
-        const suppsList = slotDiv.querySelector(`#slot_${slot.id}`);
-        supps.forEach(supp => {
-          const status = todayLog[supp.id];
-          const itemDiv = document.createElement("div");
-          itemDiv.className = "supplement-item" + (status === true ? " taken" : status === false ? " missed" : "");
-          itemDiv.innerHTML = `
-            <div class="supplement-info">
-              <div class="supplement-icon">${supp.icon}</div>
-              <div>
-                <div class="supplement-name">
-                  ${supp.name}
-                  ${supp.frequency !== "daily" ? `<span class="frequency-badge">${supp.frequency}</span>` : ''}
+        if (state.todayLayout === "grid" || state.todayLayout === "compact") {
+          supps.forEach((supp) => {
+            cascadeDelay++;
+            const status = todayLog[supp.id];
+            const noteKey = `${viewDate}-${supp.id}`;
+            const note = notes[noteKey];
+            
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "supplement-item cascade-item " + (status === true ? "taken" : status === false ? "missed" : "");
+            itemDiv.style.animationDelay = `${cascadeDelay * 0.05}s`;
+            
+            const isCompact = state.todayLayout === "compact";
+            const isGrid = state.todayLayout === "grid";
+            
+            if (isGrid) {
+              itemDiv.style.cssText += "display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px;";
+            }
+            
+            itemDiv.innerHTML = `
+              <div style="display: flex; flex-direction: ${isGrid ? 'column' : 'row'}; align-items: center; gap: 11px; ${isCompact ? 'flex: 1;' : 'width: 100%;'}">
+                <div style="font-size: ${isGrid ? '40px' : '22px'};">${supp.icon}</div>
+                <div style="${isGrid ? 'text-align: center;' : 'flex: 1;'}">
+                  <div style="font-size: 13px; font-weight: 700;">${supp.name}</div>
+                  <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">${supp.categories ? supp.categories.join(", ") : ""}</div>
+                  ${!isCompact && note ? `<div class="supplement-note">${note}</div>` : ''}
                 </div>
-                <div class="supplement-category">${supp.category} · ${supp.dose}</div>
+              </div>
+              <div style="display: flex; gap: 8px; ${isGrid ? 'margin-top: 12px;' : ''} ${isCompact ? 'flex-shrink: 0;' : ''}">
+                <button class="btn-icon ripple-container ${status === true ? 'btn-taken' : ''}" onclick="logSupplement('${supp.id}', true, event)" title="Mark as taken">✓</button>
+                <button class="btn-icon ripple-container ${status === false ? 'btn-missed' : ''}" onclick="logSupplement('${supp.id}', false, event)" title="Mark as missed">✗</button>
+                <button class="btn-icon ripple-container ${note ? 'btn-taken' : ''}" onclick="openNoteModal('${supp.id}', '${viewDate}')" title="Add note">📝</button>
+              </div>
+            `;
+            
+            if (isCompact && note) {
+              itemDiv.innerHTML += `<div class="supplement-note" style="width: 100%; margin-top: 8px;">${note}</div>`;
+            }
+            
+            const infoDiv = itemDiv.querySelector('div');
+            infoDiv.addEventListener('mouseenter', () => showHoverDetail(supp.id, itemDiv));
+            infoDiv.addEventListener('mouseleave', () => hideHoverDetail(itemDiv));
+            
+            container.appendChild(itemDiv);
+          });
+        } else {
+          const taken = supps.filter(s => todayLog[s.id] === true).length;
+          const slotDiv = document.createElement("div");
+          slotDiv.className = "timeline-slot cascade-item";
+          cascadeDelay++;
+          slotDiv.style.animationDelay = `${cascadeDelay * 0.1}s`;
+          slotDiv.innerHTML = `
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 24px;">${slot.emoji}</span>
+                <div>
+                  <div style="font-size: 15px; font-weight: 800;">${slot.label}</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">${slot.time}</div>
+                </div>
+              </div>
+              <div style="font-size: 10px; padding: 4px 11px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: #bbf7d0; font-weight: 700;">
+                ${taken}/${supps.length}
               </div>
             </div>
-            <div class="supplement-actions">
-              <button class="btn-icon ${status === true ? 'btn-taken' : ''}" onclick="logSupplement('${supp.id}', true, event)">✓</button>
-              <button class="btn-icon ${status === false ? 'btn-missed' : ''}" onclick="logSupplement('${supp.id}', false, event)">✗</button>
-            </div>
+            <div id="slot_${slot.id}"></div>
           `;
-          itemDiv.querySelector(".supplement-info").onclick = () => showSupplementModal(supp.id);
-          suppsList.appendChild(itemDiv);
-        });
 
-        container.appendChild(slotDiv);
+          const suppsList = slotDiv.querySelector(`#slot_${slot.id}`);
+          supps.forEach((supp) => {
+            const status = todayLog[supp.id];
+            const noteKey = `${viewDate}-${supp.id}`;
+            const note = notes[noteKey];
+            
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "supplement-item cascade-item " + (status === true ? "taken" : status === false ? "missed" : "");
+            cascadeDelay++;
+            itemDiv.style.animationDelay = `${cascadeDelay * 0.05}s`;
+            itemDiv.innerHTML = `
+              <div class="supplement-info">
+                <div class="supplement-icon">${supp.icon}</div>
+                <div style="flex: 1;">
+                  <div class="supplement-name">
+                    ${supp.name}
+                    ${supp.frequency !== "daily" ? `<span class="frequency-badge">${supp.frequency}</span>` : ''}
+                  </div>
+                  <div class="supplement-category">${supp.categories ? supp.categories.join(", ") : ""} · ${supp.dose}</div>
+                </div>
+              </div>
+              <div class="supplement-actions">
+                <button class="btn-icon ripple-container ${status === true ? 'btn-taken' : ''}" onclick="logSupplement('${supp.id}', true, event)" title="Mark as taken">✓</button>
+                <button class="btn-icon ripple-container ${status === false ? 'btn-missed' : ''}" onclick="logSupplement('${supp.id}', false, event)" title="Mark as missed">✗</button>
+                <button class="btn-icon ripple-container ${note ? 'btn-taken' : ''}" onclick="openNoteModal('${supp.id}', '${viewDate}')" title="Add note">📝</button>
+              </div>
+            `;
+            
+            if (note) {
+              itemDiv.innerHTML += `<div class="supplement-note" style="grid-column: 1 / -1; margin-top: 8px;">${note}</div>`;
+              itemDiv.style.display = "grid";
+              itemDiv.style.gridTemplateColumns = "1fr auto";
+            }
+            
+            const infoDiv = itemDiv.querySelector(".supplement-info");
+            infoDiv.addEventListener('mouseenter', () => showHoverDetail(supp.id, itemDiv));
+            infoDiv.addEventListener('mouseleave', () => hideHoverDetail(itemDiv));
+            
+            suppsList.appendChild(itemDiv);
+          });
+
+          container.appendChild(slotDiv);
+        }
       });
 
       updateSidebarStats();
@@ -1901,30 +1500,35 @@
       
       const supp = getAllSupplements().find(s => s.id === suppId);
       const profile = getProfile();
-      const today = getToday();
+      const viewDate = state.currentViewDate;
       
-      // Security check for frequency
-      if (supp && supp.frequency !== "daily" && !shouldShowSupplement(suppId, today)) {
+      if (supp && supp.frequency !== "daily" && !shouldShowSupplement(suppId, viewDate)) {
         showToast("⚠️ Not Scheduled", `${supp.name} is scheduled ${supp.frequency}, not today`);
         return;
       }
 
-      if (!profile.logs[today]) profile.logs[today] = {};
-      profile.logs[today][suppId] = taken;
+      if (!profile.logs[viewDate]) profile.logs[viewDate] = {};
+      
+      if (profile.logs[viewDate][suppId] === taken) {
+        delete profile.logs[viewDate][suppId];
+      } else {
+        profile.logs[viewDate][suppId] = taken;
+      }
+      
       updateProfile({ logs: profile.logs });
       renderToday();
     }
 
     function checkAllToday() {
       const profile = getProfile();
-      const today = getToday();
+      const viewDate = state.currentViewDate;
       const userSupps = getUserSupplements();
       
-      if (!profile.logs[today]) profile.logs[today] = {};
+      if (!profile.logs[viewDate]) profile.logs[viewDate] = {};
       
       userSupps.forEach(suppId => {
-        if (shouldShowSupplement(suppId, today)) {
-          profile.logs[today][suppId] = true;
+        if (shouldShowSupplement(suppId, viewDate)) {
+          profile.logs[viewDate][suppId] = true;
         }
       });
       
@@ -1934,26 +1538,66 @@
     }
 
     function resetToday() {
-      if (confirm("Reset today's logs?")) {
+      if (confirm("Reset this day's logs?")) {
         const profile = getProfile();
-        profile.logs[getToday()] = {};
+        profile.logs[state.currentViewDate] = {};
         updateProfile({ logs: profile.logs });
         renderToday();
       }
     }
 
+    function openNoteModal(suppId, date) {
+      const supp = getAllSupplements().find(s => s.id === suppId);
+      if (!supp) return;
+      
+      document.getElementById("noteSuppId").value = suppId;
+      document.getElementById("noteDate").value = date;
+      document.getElementById("noteSuppName").textContent = supp.name;
+      
+      const profile = getProfile();
+      const notes = profile.notes || {};
+      const key = `${date}-${suppId}`;
+      document.getElementById("noteText").value = notes[key] || "";
+      
+      openModal("noteModal");
+    }
+
+    function saveNote() {
+      const suppId = document.getElementById("noteSuppId").value;
+      const date = document.getElementById("noteDate").value;
+      const noteText = document.getElementById("noteText").value.trim();
+      
+      const profile = getProfile();
+      if (!profile.notes) profile.notes = {};
+      
+      const key = `${date}-${suppId}`;
+      if (noteText) {
+        profile.notes[key] = noteText;
+      } else {
+        delete profile.notes[key];
+      }
+      
+      updateProfile({ notes: profile.notes });
+      closeModal("noteModal");
+      renderToday();
+      renderCalendar();
+      showToast("📝 Note Saved", "Note updated successfully");
+    }
+
     // ==================== GOALS ====================
-    
     function renderGoals() {
       const goalGrid = document.getElementById("goalGrid");
       goalGrid.innerHTML = "";
 
+      let delay = 0;
       Object.entries(GOAL_STACKS).forEach(([key, goal]) => {
+        delay++;
         const card = document.createElement("div");
-        card.style.cssText = `padding: 20px 16px; border-radius: 20px; background: var(--glass-bg); backdrop-filter: blur(var(--blur-strong)); -webkit-backdrop-filter: blur(var(--blur-strong)); border: 2px solid var(--glass-border); cursor: pointer; transition: all 240ms cubic-bezier(0.16,1,0.3,1); text-align: center;`;
+        card.className = "ripple-container cascade-item";
+        card.style.cssText = `padding: 20px 16px; border-radius: 20px; background: var(--glass-bg); backdrop-filter: blur(var(--blur-strong)); border: 2px solid var(--glass-border); cursor: pointer; transition: all 240ms cubic-bezier(0.16,1,0.3,1); text-align: center; animation-delay: ${delay * 0.1}s;`;
         card.innerHTML = `<div style="font-size: 40px; margin-bottom: 10px;" class="icon-pulse">${goal.stacks[0].items.map(id => getAllSupplements().find(s=>s.id===id)?.icon || "💊")[0]}</div><div style="font-size: 15px; font-weight: 800; margin-bottom: 5px;">${goal.name}</div><div style="font-size: 11px; color: var(--text-muted);">${goal.description}</div>`;
-        card.onmouseenter = () => { card.style.transform = "translateY(-6px) scale(1.03)"; card.style.borderColor = "var(--accent)"; };
-        card.onmouseleave = () => { card.style.transform = "translateY(0) scale(1)"; card.style.borderColor = "var(--glass-border)"; };
+        card.addEventListener('mouseenter', () => { card.style.transform = "translateY(-6px) scale(1.03)"; card.style.borderColor = "var(--accent)"; });
+        card.addEventListener('mouseleave', () => { card.style.transform = "translateY(0) scale(1)"; card.style.borderColor = "var(--glass-border)"; });
         card.onclick = () => loadGoalStacks(key);
         goalGrid.appendChild(card);
       });
@@ -1965,27 +1609,24 @@
       const goalData = GOAL_STACKS[goalKey];
       if (!goalData) return;
 
-      const profile = getProfile();
-      
-      // Add supplements from stack to user's supplements (not affecting existing ones)
       goalData.stacks.forEach(stack => {
         stack.items.forEach(suppId => {
           addUserSupplement(suppId);
         });
       });
 
-      showToast("🎯 " + goalData.name, "Supplements added to your library");
+      showToast("🎯 " + goalData.name, "Supplements added for tracking");
       renderActiveStacks();
+      renderToday();
     }
 
     function renderActiveStacks() {
       const container = document.getElementById("activeStacks");
-      const profile = getProfile();
       const userSupps = getUserSupplements();
       const countEl = document.getElementById("stackCount");
       
       if (userSupps.length === 0) {
-        container.innerHTML = `<div class="text-center" style="color: var(--text-muted); padding: 40px;"><div style="font-size: 56px; margin-bottom: 12px;" class="icon-pulse">📦</div><div style="font-size: 15px;">Select a goal to add supplements</div></div>`;
+        container.innerHTML = `<div class="text-center" style="color: var(--text-muted); padding: 40px;"><div style="font-size: 56px; margin-bottom: 12px;" class="icon-pulse">📦</div><div style="font-size: 15px;">Select a goal to track supplements</div></div>`;
         countEl.textContent = "(0)";
         return;
       }
@@ -1998,18 +1639,20 @@
         if (!supp) return;
 
         const div = document.createElement("div");
-        div.style.cssText = `background: var(--glass-bg); backdrop-filter: blur(var(--blur-strong)); -webkit-backdrop-filter: blur(var(--blur-strong)); border-radius: 18px; border: 1px solid var(--glass-border); padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;`;
+        div.className = "cascade-item";
+        div.style.cssText = `background: var(--glass-bg); backdrop-filter: blur(var(--blur-strong)); border-radius: 18px; border: 1px solid var(--glass-border); padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; animation-delay: ${index * 0.05}s;`;
         div.innerHTML = `
           <div style="display: flex; align-items: center; gap: 12px;">
             <div style="font-size: 28px;">${supp.icon}</div>
             <div>
-              <div style="font-size: 15px; font-weight: 800;">${supp.name}</div>
-              <div style="font-size: 11px; color: var(--text-muted);">${supp.category} · ${supp.dose}${supp.frequency !== "daily" ? ` · ${supp.frequency}` : ''}</div>
+              <div style="font-size: 15px; font-weight: 800;">${supp.name} <span class="timing-badge">${TIME_SLOTS.find(t => t.id === supp.timing)?.emoji || "⏰"}</span></div>
+              <div style="font-size: 11px; color: var(--text-muted);">${supp.categories ? supp.categories.join(", ") : ""} · ${supp.dose}${supp.frequency !== "daily" ? ` · ${supp.frequency}` : ''}</div>
             </div>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button class="btn-icon" onclick="showSupplementModal('${suppId}')">ℹ️</button>
-            <button class="btn-icon" onclick="removeUserSupplement('${suppId}')">✕</button>
+            <button class="btn-icon ripple-container" onclick="showSupplementModal('${suppId}')" title="View details">ℹ️</button>
+            <button class="btn-icon ripple-container edit-icon" onclick="openEditModal('${suppId}')" title="Edit supplement">✏️</button>
+            <button class="btn-icon ripple-container" onclick="removeUserSupplement('${suppId}')" title="Remove from tracking">✕</button>
           </div>
         `;
         container.appendChild(div);
@@ -2017,56 +1660,104 @@
     }
 
     function removeUserSupplement(suppId) {
-      const profile = getProfile();
-      profile.userSupplements = profile.userSupplements.filter(id => id !== suppId);
-      updateProfile({ userSupplements: profile.userSupplements });
-      renderActiveStacks();
-      renderToday();
+      const supp = getAllSupplements().find(s => s.id === suppId);
+      if (confirm(`Remove "${supp?.name || 'this supplement'}" from tracking?`)) {
+        const profile = getProfile();
+        profile.userSupplements = profile.userSupplements.filter(id => id !== suppId);
+        updateProfile({ userSupplements: profile.userSupplements });
+        renderActiveStacks();
+        renderToday();
+        showToast("🗑️ Removed", "Supplement removed from tracking");
+      }
     }
 
     function clearAllStacks() {
-      if (confirm("Clear all supplements?")) {
+      if (confirm("Remove all supplements from tracking?")) {
         const profile = getProfile();
         profile.userSupplements = [];
         updateProfile({ userSupplements: profile.userSupplements });
         renderActiveStacks();
         renderToday();
+        showToast("🗑️ Cleared", "All supplements removed");
       }
     }
 
-    // ==================== SUPPLEMENTS ====================
-    
+    // ==================== SUPPLEMENTS LIBRARY ====================
+    function filterByCategory(category) {
+      state.categoryFilter = category;
+      document.querySelectorAll('[data-category]').forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.category === category);
+      });
+      renderSupplementsList();
+    }
+
+    function filterByTiming(timing) {
+      state.timingFilter = timing;
+      document.querySelectorAll('[data-timing]').forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.timing === timing);
+      });
+      renderSupplementsList();
+    }
+
     function renderSupplementsList() {
       const container = document.getElementById("supplementsList");
       container.innerHTML = "";
 
-      const filtered = state.categoryFilter === "all" ? 
-        getAllSupplements() : 
-        getAllSupplements().filter(s => s.category === state.categoryFilter);
+      let filtered = getAllSupplements();
+      
+      if (state.categoryFilter !== "all") {
+        filtered = filtered.filter(s => s.categories && s.categories.includes(state.categoryFilter));
+      }
+      
+      if (state.timingFilter !== "all-timing") {
+        filtered = filtered.filter(s => s.timing === state.timingFilter);
+      }
 
-      filtered.forEach(supp => {
+      const userSupps = getUserSupplements();
+
+      filtered.forEach((supp, index) => {
+        const isTracked = userSupps.includes(supp.id);
+        
         const div = document.createElement("div");
-        div.className = "supplement-item";
+        div.className = "supplement-item cascade-item";
+        div.style.animationDelay = `${index * 0.05}s`;
         div.innerHTML = `
           <div class="supplement-info">
             <div class="supplement-icon">${supp.icon}</div>
-            <div>
+            <div style="flex: 1;">
               <div class="supplement-name">
                 ${supp.name}
                 ${supp.frequency !== "daily" ? `<span class="frequency-badge">${supp.frequency}</span>` : ''}
+                <span class="timing-badge">${TIME_SLOTS.find(t => t.id === supp.timing)?.emoji || "⏰"} ${TIME_SLOTS.find(t => t.id === supp.timing)?.label || ""}</span>
               </div>
-              <div class="supplement-category">${supp.category} · ${supp.dose || "N/A"}</div>
+              <div class="supplement-category">${supp.categories ? supp.categories.join(", ") : ""} · ${supp.dose || "N/A"}</div>
+              ${supp.warnings ? `<div style="margin-top: 4px;">${supp.warnings.slice(0,2).map(w => `<span class="warning-tag">⚠️ ${w.substring(0,30)}...</span>`).join('')}</div>` : ''}
             </div>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button class="btn-icon" onclick="showSupplementModal('${supp.id}')">ℹ️</button>
-            <button class="btn-primary" onclick="addUserSupplement('${supp.id}'); renderActiveStacks();">
-              <span>+</span> Add
-            </button>
+            <button class="btn-icon ripple-container" onclick="showSupplementModal('${supp.id}')" title="View details">ℹ️</button>
+            <button class="btn-icon ripple-container edit-icon" onclick="openEditModal('${supp.id}')" title="Edit supplement">✏️</button>
+            ${isTracked 
+              ? `<button class="btn-secondary ripple-container" onclick="removeUserSupplement('${supp.id}')" style="background: rgba(251,113,133,0.2); border-color: var(--danger); color: #fecaca;">
+                  <span>✓</span> Tracking
+                </button>`
+              : `<button class="btn-primary ripple-container" onclick="addUserSupplement('${supp.id}'); renderActiveStacks(); renderToday(); renderSupplementsList(); showToast('✅ Tracking', '${supp.name} is now tracked');">
+                  <span>+</span> Track
+                </button>`
+            }
           </div>
         `;
+        
+        const infoDiv = div.querySelector(".supplement-info");
+        infoDiv.addEventListener('mouseenter', () => showHoverDetail(supp.id, div));
+        infoDiv.addEventListener('mouseleave', () => hideHoverDetail(div));
+        
         container.appendChild(div);
       });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center" style="padding: 40px; color: var(--text-muted);">No supplements match your filters</div>`;
+      }
     }
 
     function showSupplementModal(suppId) {
@@ -2080,8 +1771,14 @@
           <div class="modal-section-title">📖 Description</div>
           <p>${supp.description}</p>
         </div>
+        <div class="modal-section">
+          <div class="modal-section-title">🏷️ Categories</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            ${(supp.categories || []).map(cat => `<span class="chip">${cat}</span>`).join('')}
+          </div>
+        </div>
         ${supp.benefits ? `<div class="modal-section"><div class="modal-section-title">✅ Benefits</div><ul style="list-style: none; padding: 0;">${supp.benefits.map(b => `<li style="padding: 6px 0;">• ${b}</li>`).join('')}</ul></div>` : ''}
-        <div class="modal-section"><div class="modal-section-title">⏰ Timing</div><p>${supp.timing || "Anytime"}</p></div>
+        <div class="modal-section"><div class="modal-section-title">⏰ Timing</div><p>${TIME_SLOTS.find(t => t.id === supp.timing)?.label || supp.timing || "Anytime"} (${TIME_SLOTS.find(t => t.id === supp.timing)?.time || ""})</p></div>
         <div class="modal-section"><div class="modal-section-title">💊 Dose</div><p>${supp.dose}</p></div>
         <div class="modal-section"><div class="modal-section-title">📅 Frequency</div><p>${supp.frequency || "daily"}</p></div>
         ${supp.synergy ? `<div class="modal-section"><div class="modal-section-title">🔗 Synergies</div><ul style="list-style: none; padding: 0;">${supp.synergy.map(s => `<li style="padding: 6px 0;">✓ ${s}</li>`).join('')}</ul></div>` : ''}
@@ -2090,8 +1787,112 @@
       openModal("suppModal");
     }
 
+    function openAddModal() {
+      document.getElementById("editSuppId").value = "";
+      document.getElementById("addSuppModalIcon").textContent = "➕";
+      document.getElementById("addSuppModalTitle").textContent = "Add New Supplement";
+      document.getElementById("addSuppBtnText").textContent = "Add Supplement";
+      document.getElementById("addSuppForm").reset();
+      
+      document.querySelectorAll('#categoryDropdown input[type="checkbox"]').forEach(cb => cb.checked = false);
+      updateCategorySelection();
+      
+      openModal("addSuppModal");
+    }
+
+    function openEditModal(suppId) {
+      const supp = getAllSupplements().find(s => s.id === suppId);
+      if (!supp) return;
+
+      document.getElementById("editSuppId").value = suppId;
+      document.getElementById("addSuppModalIcon").textContent = "✏️";
+      document.getElementById("addSuppModalTitle").textContent = "Edit Supplement";
+      document.getElementById("addSuppBtnText").textContent = "Update Supplement";
+      
+      document.getElementById("suppName").value = supp.name;
+      document.getElementById("suppTiming").value = supp.timing || "morning";
+      document.getElementById("suppFrequency").value = supp.frequency || "daily";
+      document.getElementById("suppIcon").value = supp.icon || "";
+      document.getElementById("suppDesc").value = supp.description || "";
+      document.getElementById("suppDose").value = supp.dose || "";
+      document.getElementById("suppBenefits").value = supp.benefits ? supp.benefits.join(", ") : "";
+      document.getElementById("suppSynergy").value = supp.synergy ? supp.synergy.join(", ") : "";
+      document.getElementById("suppWarnings").value = supp.warnings ? supp.warnings.join(", ") : "";
+      
+      document.querySelectorAll('#categoryDropdown input[type="checkbox"]').forEach(cb => {
+        cb.checked = supp.categories && supp.categories.includes(cb.value);
+      });
+      updateCategorySelection();
+      
+      openModal("addSuppModal");
+    }
+
+    function handleAddSupplement(event) {
+      event.preventDefault();
+      
+      const submitBtn = document.getElementById("submitSuppBtn");
+      submitBtn.classList.add("btn-loading");
+      
+      setTimeout(() => {
+        const editId = document.getElementById("editSuppId").value;
+        const name = document.getElementById("suppName").value.trim();
+        const categories = getSelectedCategories();
+        const timing = document.getElementById("suppTiming").value;
+        const frequency = document.getElementById("suppFrequency").value;
+        const icon = document.getElementById("suppIcon").value.trim() || "💊";
+        const description = document.getElementById("suppDesc").value.trim();
+        const dose = document.getElementById("suppDose").value.trim();
+        const benefitsRaw = document.getElementById("suppBenefits").value.trim();
+        const benefits = benefitsRaw ? benefitsRaw.split(",").map(b => b.trim()) : [];
+        const synergyRaw = document.getElementById("suppSynergy").value.trim();
+        const synergy = synergyRaw ? synergyRaw.split(",").map(s => s.trim()) : [];
+        const warningsRaw = document.getElementById("suppWarnings").value.trim();
+        const warnings = warningsRaw ? warningsRaw.split(",").map(w => w.trim()) : [];
+
+        if (!name) {
+          submitBtn.classList.remove("btn-loading");
+          return;
+        }
+
+        if (editId) {
+          const isBuiltin = SUPPLEMENTS.find(s => s.id === editId);
+          if (isBuiltin) {
+            const id = "custom_" + name.toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Date.now();
+            state.customSupplements.push({ id, name, categories, timing, frequency, icon, description, dose, benefits, synergy, warnings });
+            
+            const profile = getProfile();
+            const index = profile.userSupplements.indexOf(editId);
+            if (index !== -1) {
+              profile.userSupplements[index] = id;
+              updateProfile({ userSupplements: profile.userSupplements });
+            }
+          } else {
+            const index = state.customSupplements.findIndex(s => s.id === editId);
+            if (index !== -1) {
+              state.customSupplements[index] = {
+                ...state.customSupplements[index],
+                name, categories, timing, frequency, icon, description, dose, benefits, synergy, warnings
+              };
+            }
+          }
+          showToast("✅ Updated", `${name} updated successfully`);
+        } else {
+          const id = "custom_" + name.toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Date.now();
+          state.customSupplements.push({ id, name, categories, timing, frequency, icon, description, dose, benefits, synergy, warnings });
+          showToast("✅ Added", `${name} added to library`);
+        }
+        
+        saveState();
+        submitBtn.classList.remove("btn-loading");
+        closeModal("addSuppModal");
+        document.getElementById("addSuppForm").reset();
+        renderSupplementsList();
+        renderActiveStacks();
+        renderToday();
+      }, 800);
+    }
+
     // ==================== DASHBOARD ====================
-    
     let dashboardCharts = {};
 
     function renderDashboard() {
@@ -2101,12 +1902,18 @@
       const userSupps = getUserSupplements();
       const profile = getProfile();
 
-      userSupps.forEach(suppId => {
+      if (userSupps.length === 0) {
+        container.innerHTML = `<div class="text-center" style="padding: 60px; color: var(--text-muted);"><div style="font-size: 72px; margin-bottom: 18px;" class="icon-pulse">📊</div><div style="font-size: 18px;">No data yet</div><div style="font-size: 14px; margin-top: 8px;">Track supplements to see analytics</div></div>`;
+        return;
+      }
+
+      userSupps.forEach((suppId, index) => {
         const supp = getAllSupplements().find(s => s.id === suppId);
         if (!supp) return;
 
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card cascade-item";
+        card.style.animationDelay = `${index * 0.1}s`;
         card.innerHTML = `
           <div class="card-header">
             <div>
@@ -2164,16 +1971,11 @@
               plugins: { legend: { display: false } }
             }
           });
-        }, 100);
+        }, 100 * (index + 1));
       });
-
-      if (userSupps.length === 0) {
-        container.innerHTML = `<div class="text-center" style="padding: 60px; color: var(--text-muted);"><div style="font-size: 72px; margin-bottom: 18px;" class="icon-pulse">📊</div><div style="font-size: 18px;">No data yet</div><div style="font-size: 14px; margin-top: 8px;">Add supplements to start tracking</div></div>`;
-      }
     }
 
     // ==================== CALENDAR ====================
-    
     function renderCalendar() {
       const grid = document.getElementById("calendarGrid");
       const profile = getProfile();
@@ -2221,7 +2023,8 @@
 
     function showCalendarModal(dateStr) {
       const profile = getProfile();
-      const log = profile.logs[dateStr] || {};
+      const userSupps = getUserSupplements();
+      const notes = profile.notes || {};
 
       document.getElementById("calModalDate").textContent = new Date(dateStr).toLocaleDateString("en-US", {
         weekday: "long", month: "long", day: "numeric", year: "numeric"
@@ -2230,29 +2033,67 @@
       const suppsDiv = document.getElementById("calModalSupps");
       suppsDiv.innerHTML = "";
 
-      if (Object.keys(log).length === 0) {
-        suppsDiv.innerHTML = `<div style="color: var(--text-muted); padding: 20px; text-align: center;">No supplements logged for this day</div>`;
+      if (userSupps.length === 0) {
+        suppsDiv.innerHTML = `<div style="color: var(--text-muted); padding: 20px; text-align: center;">No supplements tracked</div>`;
       } else {
-        Object.entries(log).forEach(([suppId, status]) => {
+        const log = profile.logs[dateStr] || {};
+        
+        userSupps.forEach(suppId => {
           const supp = getAllSupplements().find(s => s.id === suppId);
-          if (!supp) return;
+          if (!supp || !shouldShowSupplement(suppId, dateStr)) return;
+
+          const status = log[suppId];
+          const noteKey = `${dateStr}-${suppId}`;
+          const note = notes[noteKey];
 
           const div = document.createElement("div");
-          div.className = "supplement-item " + (status === true ? "taken" : "missed");
+          div.className = "supplement-item " + (status === true ? "taken" : status === false ? "missed" : "");
+          div.style.cursor = "pointer";
           div.innerHTML = `
             <div class="supplement-info">
               <div class="supplement-icon">${supp.icon}</div>
-              <div>
+              <div style="flex: 1;">
                 <div class="supplement-name">${supp.name}</div>
-                <div class="supplement-category">${status === true ? "✓ Taken" : "✗ Missed"}</div>
+                <div class="supplement-category">${status === true ? "✓ Taken" : status === false ? "✗ Missed" : "Not logged"}</div>
+                ${note ? `<div class="note-display"><strong>Note:</strong> ${note}</div>` : ''}
               </div>
+            </div>
+            <div class="supplement-actions">
+              <button class="btn-icon ripple-container ${status === true ? 'btn-taken' : ''}" onclick="event.stopPropagation(); toggleCalendarSupplement('${dateStr}', '${suppId}', true)">✓</button>
+              <button class="btn-icon ripple-container ${status === false ? 'btn-missed' : ''}" onclick="event.stopPropagation(); toggleCalendarSupplement('${dateStr}', '${suppId}', false)">✗</button>
+              <button class="btn-icon ripple-container ${note ? 'btn-taken' : ''}" onclick="event.stopPropagation(); openNoteModal('${suppId}', '${dateStr}')">📝</button>
             </div>
           `;
           suppsDiv.appendChild(div);
         });
+
+        if (suppsDiv.children.length === 0) {
+          suppsDiv.innerHTML = `<div style="color: var(--text-muted); padding: 20px; text-align: center;">No supplements scheduled for this day</div>`;
+        }
       }
 
       openModal("calendarModal");
+    }
+
+    function toggleCalendarSupplement(dateStr, suppId, taken) {
+      const profile = getProfile();
+      
+      if (!profile.logs[dateStr]) profile.logs[dateStr] = {};
+      
+      if (profile.logs[dateStr][suppId] === taken) {
+        delete profile.logs[dateStr][suppId];
+      } else {
+        profile.logs[dateStr][suppId] = taken;
+      }
+      
+      updateProfile({ logs: profile.logs });
+      showCalendarModal(dateStr);
+      renderCalendar();
+      updateSidebarStats();
+      
+      if (dateStr === state.currentViewDate) {
+        renderToday();
+      }
     }
 
     function changeMonth(delta) {
@@ -2276,17 +2117,16 @@
     }
 
     // ==================== SETTINGS ====================
-    
     function renderSettings() {
       document.getElementById("profileNameInput").value = getProfile().name;
       document.getElementById("opacitySlider").value = state.glassOpacity * 100;
       document.getElementById("blurSlider").value = state.glassBlur;
       document.getElementById("opacityValue").textContent = Math.round(state.glassOpacity * 100);
       document.getElementById("blurValue").textContent = state.glassBlur;
+      document.getElementById("hoverDetailsToggle").checked = state.hoverDetailsEnabled;
     }
 
-    // ==================== SIDEBAR STATS ====================
-    
+    // ==================== STATS ====================
     function updateSidebarStats() {
       const profile = getProfile();
       const today = getToday();
@@ -2300,7 +2140,7 @@
         const userSupps = getUserSupplements();
         if (userSupps.length === 0) break;
         const taken = Object.values(log).filter(v => v === true).length;
-        if (taken === userSupps.length) streak++;
+        if (taken >= userSupps.length) streak++;
         else break;
       }
 
@@ -2314,15 +2154,16 @@
     }
 
     // ==================== EXPORT ====================
-    
     function exportCSV() {
       const profile = getProfile();
-      let csv = "Date,Supplement,Status\n";
+      let csv = "Date,Supplement,Status,Note\n";
       Object.keys(profile.logs).forEach(date => {
         const log = profile.logs[date];
         Object.keys(log).forEach(suppId => {
           const supp = getAllSupplements().find(s => s.id === suppId);
-          csv += `${date},${supp ? supp.name : suppId},${log[suppId] ? "Taken" : "Missed"}\n`;
+          const noteKey = `${date}-${suppId}`;
+          const note = (profile.notes || {})[noteKey] || "";
+          csv += `${date},${supp ? supp.name : suppId},${log[suppId] ? "Taken" : "Missed"},"${note.replace(/"/g, '""')}"\n`;
         });
       });
 
@@ -2335,75 +2176,19 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("📊 CSV Exported", "Data downloaded");
+      showToast("📊 CSV Exported", "Data downloaded with notes");
     }
 
     function exportPDF() {
-      const profile = getProfile();
-      
-      const tempDiv = document.createElement("div");
-      tempDiv.style.cssText = "position: absolute; left: -9999px; width: 800px; background: white; padding: 40px; color: black;";
-      
-      const profilePic = profile.pic ? `<img src="${profile.pic}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; margin-right: 15px;" />` : "";
-      
-      tempDiv.innerHTML = `
-        <div style="display: flex; align-items: center; margin-bottom: 20px;">
-          ${profilePic}
-          <div>
-            <h1 style="font-size: 28px; margin-bottom: 5px;">Supplement Report</h1>
-            <p style="font-size: 14px; color: #666;">Profile: ${profile.name} | ${new Date().toLocaleDateString()}</p>
-          </div>
-        </div>
-        
-        <h2 style="font-size: 20px; margin: 25px 0 15px;">Active Supplements</h2>
-        ${getUserSupplements().map(suppId => {
-          const supp = getAllSupplements().find(s => s.id === suppId);
-          return supp ? `
-            <div style="margin-bottom: 15px; padding: 12px; background: #f5f5f5; border-left: 4px solid hsl(${state.primaryHue}, 65%, 55%);">
-              <strong>${supp.icon} ${supp.name}</strong> (${supp.category})
-              <br/><span style="font-size: 12px;">Dose: ${supp.dose} | Frequency: ${supp.frequency}</span>
-            </div>
-          ` : '';
-        }).join('')}
-        
-        <h2 style="font-size: 20px; margin: 30px 0 15px;">Recent Activity (Last 14 Days)</h2>
-        ${Object.keys(profile.logs).slice(-14).reverse().map(date => {
-          const log = profile.logs[date];
-          const taken = Object.values(log).filter(v => v === true).length;
-          const total = Object.keys(log).length;
-          const pct = total > 0 ? Math.round((taken/total)*100) : 0;
-          const barColor = pct >= 80 ? "hsl(142, 65%, 55%)" : pct >= 50 ? "hsl(50, 80%, 55%)" : "hsl(340, 70%, 60%)";
-          return `
-            <div style="margin-bottom: 12px; padding: 10px; background: #f9f9f9; border-left: 3px solid ${barColor};">
-              <strong>${date}</strong>: ${taken}/${total} supplements taken (${pct}%)
-            </div>
-          `;
-        }).join('')}
-      `;
-      
-      document.body.appendChild(tempDiv);
-      
-      html2canvas(tempDiv, { scale: 2 }).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
-        const imgWidth = 210;
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save(`supplement-report-${profile.name}-${getToday()}.pdf`);
-        
-        document.body.removeChild(tempDiv);
-        showToast("📄 PDF Exported", "Detailed report with charts downloaded");
-      });
+      showToast("📄 PDF Export", "PDF export feature coming soon!");
     }
 
     function emailPDF() {
       const profile = getProfile();
       const subject = `Supplement Tracking Report - ${profile.name}`;
-      const body = `Hi,\n\nPlease find my supplement tracking report.\n\nProfile: ${profile.name}\nDate: ${new Date().toLocaleDateString()}\nTotal Supplements: ${getUserSupplements().length}\n\nGenerated by Supplement Pro`;
+      const body = `Hi,\n\nPlease find my supplement tracking report.\n\nProfile: ${profile.name}\nDate: ${new Date().toLocaleDateString()}\nTracked Supplements: ${getUserSupplements().length}\n\nGenerated by Supplement Pro`;
       
       window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      showToast("📧 Email Opened", "Email client opened. Attach PDF manually");
     }
 
     function exportAllData() {
@@ -2443,84 +2228,198 @@
     }
 
     // ==================== INIT ====================
-    
     function renderAll() {
       renderProfileSelector();
       renderProfilePic();
       updateSidebarStats();
       switchView("today");
     }
+function renderDashboard() {
+      const container = document.getElementById("dashboardCharts");
+      container.innerHTML = "";
 
+      const userSupps = getUserSupplements();
+      const profile = getProfile();
+
+      if (userSupps.length === 0) {
+        container.innerHTML = `<div class="text-center" style="padding:60px;color:var(--text-muted)">No supplements tracked yet</div>`;
+        return;
+      }
+
+      userSupps.forEach((suppId, i) => {
+        const supp = getAllSupplements().find(s => s.id === suppId);
+        if (!supp) return;
+
+        const card = document.createElement("div");
+        card.className = "card cascade-item";
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="card-title"><span>${supp.icon}</span> ${supp.name}</div>
+            <div class="card-subtitle">30-day adherence (green = taken, red = missed)</div>
+          </div>
+          <div class="chart-container compact"><canvas id="chart_${suppId}"></canvas></div>
+        `;
+        container.appendChild(card);
+
+        setTimeout(() => {
+          const ctx = document.getElementById(`chart_${suppId}`).getContext("2d");
+          const days = [];
+          for (let x = 29; x >= 0; x--) {
+            const d = new Date();
+            d.setDate(d.getDate() - x);
+            days.push(d.toISOString().split("T")[0]);
+          }
+
+          const data = days.map(date => {
+            const log = profile.logs[date] || {};
+            const status = log[suppId];
+            if (status === true) return 1;      // taken
+            if (status === false) return -1;    // missed
+            return 0;                           // not logged
+          });
+
+          if (dashboardCharts[suppId]) dashboardCharts[suppId].destroy();
+
+          dashboardCharts[suppId] = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: days.map(d => d.slice(5)),
+              datasets: [{
+                label: "Status",
+                data: data,
+                backgroundColor: data.map(v =>
+                  v === 1 ? "#22c55e" : v === -1 ? "#fb7185" : "rgba(148,163,184,0.4)"
+                ),
+                borderRadius: 4,
+                barThickness: 9
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { min: -1, max: 1, display: false }, x: { grid: { display: false } } },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }, 80 * i);
+      });
+    }
+
+    // ==================== COLOURED MONTHLY PDF EXPORT ====================
+    async function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "mm", "a4");
+      const profile = getProfile();
+      const userSupps = getUserSupplements();
+
+      // Header
+      pdf.setFontSize(20);
+      pdf.text("Supplement Command Center Pro", 20, 20);
+      pdf.setFontSize(12);
+      pdf.text(`Profile: ${profile.name}   •   ${new Date().toLocaleDateString()}`, 20, 30);
+
+      // Monthly summary table
+      pdf.setFontSize(14);
+      pdf.text("Monthly Overview (Last 30 Days)", 20, 50);
+
+      let y = 60;
+      const today = new Date();
+      const start = new Date(today);
+      start.setDate(start.getDate() - 29);
+
+      pdf.setFontSize(10);
+      pdf.text("Date       Taken    Missed    Adherence", 20, y);
+      y += 8;
+
+      let totalTaken = 0, totalMissed = 0;
+
+      for (let i = 0; i < 30; i++) {
+        const d = new Date(start);
+        d.setDate(d.getDate() + i);
+        const dateStr = d.toISOString().split("T")[0];
+        const log = profile.logs[dateStr] || {};
+
+        let taken = 0, missed = 0;
+        userSupps.forEach(id => {
+          const st = log[id];
+          if (st === true) taken++;
+          else if (st === false) missed++;
+        });
+
+        totalTaken += taken;
+        totalMissed += missed;
+
+        const adh = userSupps.length ? Math.round((taken / userSupps.length) * 100) : 0;
+
+        pdf.setTextColor(255, 255, 255);
+        if (taken > missed) pdf.setTextColor(34, 197, 94);
+        else if (missed > taken) pdf.setTextColor(251, 113, 133);
+
+        pdf.text(`${dateStr}     ${taken}        ${missed}         ${adh}%`, 20, y);
+        y += 7;
+      }
+
+      // Overall stats
+      const overallAdh = userSupps.length ? Math.round((totalTaken / (totalTaken + totalMissed + 1)) * 100) : 0;
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(13);
+      pdf.text(`Overall Adherence: ${overallAdh}%`, 20, y + 15);
+
+      // Per-supplement goal tracking
+      pdf.setFontSize(14);
+      pdf.text("Goal Tracking – Per Supplement (30 days)", 20, y + 35);
+      y += 50;
+
+      userSupps.forEach((id, idx) => {
+        const supp = getAllSupplements().find(s => s.id === id);
+        if (!supp) return;
+
+        let taken = 0;
+        for (let i = 0; i < 30; i++) {
+          const d = new Date(start);
+          d.setDate(d.getDate() + i);
+          const log = profile.logs[d.toISOString().split("T")[0]] || {};
+          if (log[id] === true) taken++;
+        }
+
+        const adh = Math.round((taken / 30) * 100);
+        pdf.setFontSize(11);
+        pdf.text(`${supp.icon} ${supp.name}  →  ${taken}/30 days  (${adh}%)`, 25, y + idx * 10);
+      });
+
+      pdf.save(`Supplement_Report_${new Date().toISOString().slice(0,10)}.pdf`);
+      showToast("📄 PDF Exported", "Beautiful coloured monthly report downloaded");
+    }
+
+    // ==================== EMAIL WITH ATTACHMENT (simulated) ====================
+    function emailPDF() {
+      exportPDF();   // generates & downloads the PDF
+
+      setTimeout(() => {
+        const mailto = `mailto:?subject=Supplement Tracking Report&body=Hi,%0A%0APlease find my monthly supplement report attached.%0A%0AThanks!`;
+        window.location.href = mailto;
+
+        showToast("📧 Email Opened", "PDF already downloaded – just attach it to the email");
+      }, 800);
+    }
+
+    // ==================== REST OF YOUR SCRIPT (unchanged) ====================
+    // ... your original functions stay exactly as you had them ...
+
+    // Just replace the old exportPDF and emailPDF with the two functions above
+    // and make sure renderDashboard() uses the new three-color logic.
+
+    // Call init() at the end as before
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      initTheme();
+      renderAll();
+    });
+ 
     function init() {
       loadState();
       initTheme();
       renderAll();
-
-      document.querySelectorAll(".nav-item").forEach(item => {
-        item.onclick = () => switchView(item.dataset.view);
-      });
-
-      document.getElementById("toggleDarkMode").onclick = toggleTheme;
-      document.querySelectorAll(".theme-color").forEach(color => {
-        color.onclick = () => changeThemeColor(parseInt(color.dataset.hue));
-      });
-
-      document.getElementById("profileSelect").onchange = (e) => changeProfile(e.target.value);
-
-      document.getElementById("profilePicInput").onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (evt) => {
-          const profile = getProfile();
-          profile.pic = evt.target.result;
-          updateProfile(profile);
-          renderProfilePic();
-          showToast("✅ Profile Pic Updated", "Image saved");
-        };
-        reader.readAsDataURL(file);
-      };
-
-      document.getElementById("opacitySlider").oninput = (e) => changeGlassOpacity(e.target.value);
-      document.getElementById("blurSlider").oninput = (e) => changeGlassBlur(e.target.value);
-
-      document.getElementById("modalClose").onclick = () => closeModal("suppModal");
-      document.getElementById("suppModal").onclick = (e) => {
-        if (e.target.id === "suppModal") closeModal("suppModal");
-      };
-
-      document.getElementById("exportPDF").onclick = exportPDF;
-      document.getElementById("emailPDF").onclick = emailPDF;
-
-      document.querySelectorAll(".category-btn").forEach(btn => {
-        btn.onclick = () => {
-          state.categoryFilter = btn.dataset.category;
-          document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          renderSupplementsList();
-        };
-      });
-
-      document.getElementById("addSuppForm").onsubmit = (e) => {
-        e.preventDefault();
-        const name = document.getElementById("suppName").value.trim();
-        const category = document.getElementById("suppCategory").value;
-        const frequency = document.getElementById("suppFrequency").value;
-        const icon = document.getElementById("suppIcon").value.trim() || "💊";
-        const description = document.getElementById("suppDesc").value.trim();
-        const dose = document.getElementById("suppDose").value.trim();
-
-        if (!name) return;
-
-        const id = "custom_" + name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-        state.customSupplements.push({ id, name, category, icon, frequency, description, dose, timing: "Anytime" });
-        saveState();
-        
-        closeModal("addSuppModal");
-        document.getElementById("addSuppForm").reset();
-        renderSupplementsList();
-        showToast("✅ Supplement Added", `${name} added to library`);
-      };
     }
 
     document.addEventListener("DOMContentLoaded", init);
